@@ -49,10 +49,12 @@ A five-petal blossom glowing from its centre: your skin, opening up week by week
 | | Feature | What you get |
 |---|---|---|
 | 🧪 | **Skin quiz** | 8 quick questions that work out your skin type (dry, oily, combination, normal), how sensitive it is, and what you want to fix. |
-| 📸 | **Photo check** | Take a selfie or upload a photo. A face model built into the app finds your face, ignores your eyes, brows, nostrils and lips, and maps **shine**, **redness**, **uneven tone** and **texture** on the photo. |
+| ✍️ | **Answer in your own words** | Every question takes a typed answer, plus an optional *anything else* note. The app picks up words like *greasy*, *blackheads*, *rosacea*, *tretinoin*, *pregnant* or *fragrance allergy*, adjusts the routine, and shows what it took into account. |
+| 📸 | **Photo check** | Use the live in-app camera with a face oval guide, or upload a photo. A face model built into the app finds your face, ignores your eyes, brows, nostrils and lips, and maps **shine**, **redness**, **uneven tone** and **texture** on the photo. |
 | 🧴 | **Your routine** | Morning and evening steps drawn as a shelf of bottles in the order you use them, with how much to use and why. |
 | 📅 | **Weekly plan** | One treatment a night (retinoid, BHA, azelaic acid) with rest nights, so your skin doesn't get irritated. |
-| 🛒 | **Shop by budget** | Pick **Budget / Mid-range / Premium** and your country's Amazon (US, India, UK, Canada, Australia). You get two well-known picks per step, each with a plain Amazon search link and no affiliate tracking. |
+| ✅ | **Save my routine → Today** | Save your routine and the app opens to **Today**: a morning and evening checklist with tonight's treatment from your weekly plan, and the products you use. |
+| 🛒 | **Shop by budget** | Pick **Budget / Mid-range / Premium** and your country's Amazon (US, India, UK, Canada, Australia). You get two well-known picks per step, each with a plain Amazon search link and no affiliate tracking. Tap *I use this* to add a product to your Today checklist. |
 | 📈 | **Progress tracking** | Dated photo check-ins, side-by-side before and after, score changes, and a 4-week grid of the days you did your routine. |
 | 🔔 | **Reminders** | Choose a check-in every 1, 2 or 4 weeks. The Android app sends a notification, and the website shows a banner. |
 | 🛡️ | **Safety built in** | Retinoids are left out if you're pregnant, breastfeeding or under 18. Sensitive skin gets gentler picks. Every screen says plainly that this isn't medical advice. |
@@ -79,7 +81,8 @@ Open **[crimsondemon.github.io/skin-routine/](https://crimsondemon.github.io/ski
    - same spot and time of day each time
 3. **Read your routine.** Concerns tagged *from photo* came from your picture rather than your answers.
 4. **Shop.** Set your budget and country, then tap *Find on Amazon*. Check the seller and price before you buy, and patch test new products.
-5. **Track.** Tick *Morning done* and *Evening done* each day. When a check-in is due, take a new photo and compare it with your first one.
+5. **Save it.** Tap **Save my routine**. From then on, the app opens to **Today** with your checklist.
+6. **Track.** Tick off each step every day. When a check-in is due, take a new photo and compare it with your first one.
 
 > 💡 Give any routine **8–12 weeks** before judging it. Skin renews about once a month.
 

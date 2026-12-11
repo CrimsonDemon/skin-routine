@@ -116,6 +116,19 @@ textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border
 .camv .bar2{display:flex;justify-content:space-around;align-items:center;padding:18px 16px max(22px,env(safe-area-inset-bottom));background:#000}
 .camv .bar2 button{background:none;border:0;color:#fff;font:600 16px Inter,sans-serif;min-width:72px;min-height:48px;cursor:pointer}
 .shut{width:76px;height:76px;border-radius:50%!important;border:5px solid #fff!important;background:#f6cfc2!important}
+.tl{list-style:none;padding:0;margin:8px 0 0}
+.tl li{border-bottom:1px solid var(--line)}.tl li:last-child{border:0}
+.tl label{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;cursor:pointer}
+.tl input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--plum)}
+.tl b{display:block;font-weight:600}.tl small{display:block;color:var(--mute);font-size:14px}
+.tl input:checked+span b{text-decoration:line-through;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:16px 0 24px}
+.doneb{float:right;font-size:14px;color:var(--ok);font-weight:600}
+.week div.now{border-color:var(--plum);border-width:2px;background:var(--blush)}
+.use{font:600 14px Inter,sans-serif;min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--plum);background:transparent;color:var(--plum);cursor:pointer;align-self:flex-start}
+.use[aria-pressed=true]{background:var(--plum);color:var(--bg)}
+.saved{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--blush);margin:22px 0}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.scan{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.log{grid-template-columns:repeat(7,minmax(0,1fr))}.m{grid-template-columns:6.5em minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -139,7 +152,7 @@ textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border
 </svg>skinbloom</h1>
  <p>Find your skin type, check a photo, and get a simple morning and evening routine with products for your budget. Everything runs in your browser. Your answers and photos never leave this device. Watch your skin bloom.</p>
  <nav id="nav">
-  <a href="#quiz">1. Skin quiz</a><a href="#scan">2. Photo check</a><a href="#routine">3. Routine</a><a href="#shop">4. Shop</a><a href="#progress">Progress</a>
+  <a href="#today">Today</a><a href="#quiz">1. Skin quiz</a><a href="#scan">2. Photo check</a><a href="#routine">3. Routine</a><a href="#shop">4. Shop</a><a href="#progress">Progress</a>
  </nav>
 </div></header>
 <main><div class="wrap">
@@ -180,6 +193,7 @@ textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border
   </div>
  </section>
 
+ <section data-view="today"><div id="todayv"></div></section>
  <section data-view="routine"><div id="rout"></div></section>
  <section data-view="shop"><div id="shopv"></div></section>
  <section data-view="progress"><div id="prog"></div></section>
@@ -194,7 +208,7 @@ textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border
 <script>
 {
 const KEY='skinroutine.v1';
-let S={answers:{},photo:null,checkins:[],log:{},region:'',tier:1,freq:14};
+let S={answers:{},photo:null,checkins:[],log:{},region:'',tier:1,freq:14,saved:null,ticks:{},mine:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
 const $=id=>document.getElementById(id);
@@ -461,8 +475,10 @@ function drawRoutine(){
  ${r.act.length?`<h3>Weekly evening plan</h3><p class="note">One treatment a night keeps irritation down. Rest nights are just cleanser and moisturiser.</p>
  <div class="week">${r.wk.map((a,i)=>`<div><b>${DAYS[i]}</b>${a.length?a.map(k=>STEP[k].n).join('<br>'):'<span class="note">Rest</span>'}</div>`).join('')}</div>`:''}
  <div class="panel"><h3>Good to know</h3><ul style="padding-left:20px;margin:0">${r.notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>
- <div class="row" style="margin-top:22px"><a class="btn" href="#shop">Where to buy these</a><button class="btn ghost" id="redo">Retake quiz</button></div>`;
+ <div class="saved">${S.saved&&S.saved.sig===sig(r)?`<span>✓ This is your saved routine (saved ${fmt(S.saved.t)}).</span><a class="btn" href="#today">Open Today</a>`:`<span>${S.saved?'This differs from your saved routine.':'Save this routine to come back to it every day.'}</span><button class="btn" id="saver">${S.saved?'Update my saved routine':'Save my routine'}</button>`}</div>
+ <div class="row"><a class="btn ghost" href="#shop">Where to buy these</a><button class="btn ghost" id="redo">Retake quiz</button></div>`;
  $('redo').onclick=()=>{qi=0;location.hash='quiz'};
+ if($('saver'))$('saver').onclick=()=>{S.saved={t:Date.now(),sig:sig(r),title:TYPES[P.type]+' skin'+(P.sens?', sensitive':''),tags:[...P.c].map(k=>CN[k]),am:r.am,pm:r.pm,act:r.act,wk:r.wk,R:r.R||null,notes:r.notes};save();flash('Routine saved. Find it under Today.');location.hash='today'};
 }
 
 /* ---------- shop ---------- */
@@ -508,10 +524,37 @@ function drawShop(){
   <label class="f">Shop on<select id="reg">${Object.entries(REG).map(([k,v])=>`<option value="${k}"${k===S.region?' selected':''}>${v[1]} · ${v[0]}</option>`).join('')}</select></label>
  </div>
  <p class="note">Two picks per step, closest to your budget and skin first. <span class="tier">$</span> under about $15, <span class="tier">$$</span> about $15 to $35, <span class="tier">$$$</span> above. Links open a plain Amazon search, so check the seller, size and current price.</p>
- ${kinds.map(k=>`<h3 style="margin-top:20px">${STEP[k].n}</h3><div class="grid">${pick(k,P).map(p=>`<div class="card"><span class="br">${p[1]}</span><strong>${p[2]}</strong><span class="tier">${'$'.repeat(p[3])}<span class="note" style="letter-spacing:0"> · ${TIER[p[3]]}</span></span><a href="https://www.${dom}/s?k=${encodeURIComponent(p[1]+' '+p[2])}" target="_blank" rel="noopener">Find on ${dom}</a></div>`).join('')||'<p class="note">No pick listed for this region yet.</p>'}</div>`).join('')}
+ ${kinds.map(k=>`<h3 style="margin-top:20px">${STEP[k].n}</h3><div class="grid">${pick(k,P).map(p=>`<div class="card"><span class="br">${p[1]}</span><strong>${p[2]}</strong><span class="tier">${'$'.repeat(p[3])}<span class="note" style="letter-spacing:0"> · ${TIER[p[3]]}</span></span><button class="use" data-k="${k}" data-p="${esc(p[1]+' '+p[2])}" aria-pressed="${S.mine[k]===p[1]+' '+p[2]}">${S.mine[k]===p[1]+' '+p[2]?'✓ I use this':'I use this'}</button><a href="https://www.${dom}/s?k=${encodeURIComponent(p[1]+' '+p[2])}" target="_blank" rel="noopener">Find on ${dom}</a></div>`).join('')||'<p class="note">No pick listed for this region yet.</p>'}</div>`).join('')}
  <p class="note">Product picks are well-known options chosen for ingredients, not sponsored. Formulas and availability change by country.</p>`;
  $('tiers').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tier=+b.dataset.t;save();drawShop()};
  $('reg').onchange=e=>{S.region=e.target.value;save();drawShop()};
+ $('shopv').querySelectorAll('.use').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.p;S.mine[k]=S.mine[k]===v?null:v;save();drawShop()});
+ $('shopv').insertAdjacentHTML('afterbegin','<p class="note">Tap <b>I use this</b> on what you buy, and it shows up on your Today checklist.</p>');
+}
+
+/* ---------- saved routine: today ---------- */
+const sig=r=>JSON.stringify([r.am.map(a=>a[0]),r.pm.map(a=>a[0]),r.wk]);
+function drawToday(){
+ const R=S.saved,el=$('todayv');
+ if(!R){el.innerHTML=`<div class="empty"><h3>No saved routine yet</h3><p>Take the quiz, look at your routine, then tap <b>Save my routine</b>. It will live here with a daily checklist.</p><a class="btn" href="${profile().done?'#routine':'#quiz'}">${profile().done?'See my routine':'Start the quiz'}</a></div>`;return}
+ const now=new Date(),tk=dkey(now),di=(now.getDay()+6)%7,T=S.ticks[tk]||{am:[],pm:[]};
+ const tonight=R.wk[di]||[];
+ const pmSteps=[];R.pm.forEach(([k,how])=>{if(k==='active'){if(!R.act.length)pmSteps.push(['active',how]);else if(tonight.length)tonight.forEach(a=>pmSteps.push([a,'Tonight\'s treatment. Thin layer on dry skin; skip it if your skin stings.']));else pmSteps.push(['rest','Rest night: no treatment tonight.'])}else pmSteps.push([k,how])});
+ const nm=k=>k==='active'?'Your prescription treatment':k==='rest'?'Rest night':STEP[k].n;
+ const list=(arr,slot)=>`<ol class="tl">${arr.map(([k,how],i)=>`<li><label><input type="checkbox" data-s="${slot}" data-i="${i}" ${T[slot].includes(i)?'checked':''}${k==='rest'?' disabled checked':''}><span><b>${nm(k)}</b>${S.mine[k]?`<small>${esc(S.mine[k])}</small>`:''}<small>${how}</small></span></label></li>`).join('')}</ol>`;
+ const full=(arr,slot)=>arr.every(([k],i)=>k==='rest'||T[slot].includes(i));
+ const d=dueInfo();
+ el.innerHTML=`<h2>${now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</h2>
+ <p class="note">${esc(R.title)} · saved ${fmt(R.t)} · <a href="#routine">full routine and tips</a></p>
+ <div class="two"><div class="panel">${full(R.am,'am')?'<span class="doneb">✓ Done</span>':''}<h3>Morning</h3>${list(R.am,'am')}</div>
+ <div class="panel">${full(pmSteps,'pm')?'<span class="doneb">✓ Done</span>':''}<h3>Evening</h3>${list(pmSteps,'pm')}</div></div>
+ ${R.act.length?`<h3>This week's evenings</h3><div class="week">${R.wk.map((a,i)=>`<div class="${i===di?'now':''}"><b>${DAYS[i]}${i===di?' · today':''}</b>${a.length?a.map(k=>STEP[k].n).join('<br>'):'<span class="note">Rest</span>'}</div>`).join('')}</div>`:''}
+ <p class="note">${d?(d.due?'Your photo check-in is due. <a href="#scan">Take it now</a>.':'Next photo check-in: '+fmt(d.next)+'.'):'<a href="#scan">Take a photo check</a> to start tracking your progress.'} ${Object.keys(S.mine).some(k=>S.mine[k])?'':'Pick the products you use in <a href="#shop">Shop</a> to see them here.'}</p>`;
+ el.querySelectorAll('input[data-s]').forEach(c=>c.onchange=()=>{const t=S.ticks[tk]||{am:[],pm:[]},sl=c.dataset.s,i=+c.dataset.i;
+  t[sl]=c.checked?[...new Set([...t[sl],i])]:t[sl].filter(x=>x!==i);S.ticks[tk]=t;
+  const lg=S.log[tk]||{};lg.am=R.am.every((a,j)=>t.am.includes(j));lg.pm=pmSteps.every(([k],j)=>k==='rest'||t.pm.includes(j));S.log[tk]=lg;
+  for(const k in S.ticks)if(k<dkey(new Date(now.getFullYear(),now.getMonth(),now.getDate()-60)))delete S.ticks[k];
+  save();drawToday()});
 }
 
 /* ---------- progress ---------- */
@@ -561,12 +604,12 @@ function drawProg(){
 }
 
 /* ---------- router ---------- */
-const VIEWS=['quiz','scan','routine','shop','progress'];
+const VIEWS=['today','quiz','scan','routine','shop','progress'];
 function route(){
- let v=location.hash.slice(1);if(!VIEWS.includes(v))v=profile().done?'routine':'quiz';
+ let v=location.hash.slice(1);if(!VIEWS.includes(v))v=S.saved?'today':profile().done?'routine':'quiz';
  document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
  document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(v==='quiz')drawQ();if(v==='routine')drawRoutine();if(v==='shop')drawShop();if(v==='progress')drawProg();
+ if(v==='quiz')drawQ();if(v==='today')drawToday();if(v==='routine')drawRoutine();if(v==='shop')drawShop();if(v==='progress')drawProg();
  if(v==='scan'&&!shot){const l=S.checkins[S.checkins.length-1];if(l){$('ph').innerHTML=`<img src="${l.img}" alt="Last check-in"><div class="oval"></div>`;$('res').innerHTML=`<p class="note">Last check-in ${fmt(l.t)}:</p>${meters(l.scores)}`}}
  drawDue();window.scrollTo(0,0);
 }
