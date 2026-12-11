@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Skin routine</string>
-    <string name="title_activity_main">Skin routine</string>
+    <string name="app_name">Skinbloom</string>
+    <string name="title_activity_main">Skinbloom</string>
     <string name="package_name">app.skinroutine.personal</string>
     <string name="custom_url_scheme">app.skinroutine.personal</string>
 </resources>

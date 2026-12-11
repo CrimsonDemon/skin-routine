@@ -1,6 +1,6 @@
 {
-  "name": "Skin routine",
-  "short_name": "Skin routine",
+  "name": "Skinbloom",
+  "short_name": "Skinbloom",
   "description": "Skin type quiz, on-device photo check, routine, budget product picks and progress tracking.",
   "start_url": "./",
   "scope": "./",

@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Skin routine: quiz, photo check, routine, budget picks, progress" width="100%">
+  <img src="docs/banner.svg" alt="Skinbloom: watch your skin bloom" width="100%">
 </p>
 
 <p align="center">
-  <b>Your personal skin care coach. Free, private, and it runs entirely on your phone.</b><br>
+  <b>Watch your skin bloom. Your personal skin care coach. Free, private, and it runs entirely on your phone.</b><br>
   <sub>No accounts · No servers · No paid APIs · Works offline</sub>
 </p>
 
@@ -24,6 +24,13 @@
 </p>
 <p align="center"><sub>Quiz → Photo check → Routine → Shop → Progress</sub></p>
 
+## 🌸 The logo
+
+<img src="docs/logo/skinbloom-512.png" width="96" align="left" alt="Skinbloom logo">
+
+A five-petal blossom glowing from its centre: your skin, opening up week by week. Plum, blush and coral are the app's own colours. The source files are in [`docs/logo`](docs/logo).
+<br clear="left">
+
 ## ✨ What it does
 
 | | Feature | What you get |
@@ -41,7 +48,7 @@
 
 ### Android (APK)
 1. On your phone, open the [**latest release**](../../releases/tag/latest).
-2. Tap **`skin-routine.apk`** to download it.
+2. Tap **`skinbloom.apk`** to download it.
 3. Open the download. If Android asks, allow installs from your browser.
 4. Done. Future builds install over the old one and **keep your data**.
 
@@ -125,4 +132,4 @@ Free GitHub Pages hosting needs a **public** repo. To turn it on:
 
 This app gives general skin care guidance and is **not medical advice**. See a dermatologist for painful or persistent acne, a changing mole, or a rash that won't settle. Product picks are well-known options chosen for their ingredients, not sponsored. Formulas, prices and availability vary by country.
 
-<p align="center"><sub>Made with care, and for free 🧴</sub></p>
+<p align="center"><sub>Skinbloom · made with care, and for free 🌸</sub></p>

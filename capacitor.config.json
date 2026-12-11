@@ -1,10 +1,11 @@
 {
   "appId": "app.skinroutine.personal",
-  "appName": "Skin routine",
+  "appName": "Skinbloom",
   "webDir": "www",
   "plugins": {
     "LocalNotifications": {
-      "iconColor": "#4A2A3F"
+      "iconColor": "#4A2A3F",
+      "smallIcon": "ic_stat_icon"
     }
   }
 }

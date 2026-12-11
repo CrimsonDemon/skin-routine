@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#fbeee8"/>
+  <g style="mix-blend-mode:multiply" transform="translate(0,14)">
+    <path d="M256 104 C 318 168 318 292 256 380 C 194 292 194 168 256 104 Z" fill="#c98aa8" opacity=".9" transform="rotate(-42 256 380)"/>
+    <path d="M256 104 C 318 168 318 292 256 380 C 194 292 194 168 256 104 Z" fill="#f0a98f" opacity=".9" transform="rotate(42 256 380)"/>
+    <path d="M256 104 C 318 168 318 292 256 380 C 194 292 194 168 256 104 Z" fill="#e8897c" opacity=".92"/>
+  </g>
+</svg>

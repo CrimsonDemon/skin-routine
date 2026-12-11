@@ -28,17 +28,17 @@ jobs:
       - name: Build APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk skin-routine.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk skinbloom.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: skin-routine-apk
-          path: skin-routine.apk
+          name: skinbloom-apk
+          path: skinbloom.apk
       - name: Publish as the "latest" release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest skin-routine.apk --title "Skin routine (build ${{ github.run_number }})" --notes "Download skin-routine.apk on your Android phone and open it to install."
+          gh release create latest skinbloom.apk --title "Skinbloom (build ${{ github.run_number }})" --notes "Download skinbloom.apk on your Android phone and open it to install."
 
   pages:
     # Free GitHub Pages hosting only works when the repository is public.
