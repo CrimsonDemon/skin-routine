@@ -30,6 +30,7 @@
 | | Link | Best for |
 |---|---|---|
 | 🌐 **Web app** | **[crimsondemon.github.io/skin-routine/](https://crimsondemon.github.io/skin-routine/)** | Any phone or computer. Open it in your browser, then *Add to Home screen* to install it. Works offline. |
+| 🍎 **iPhone / iPad** | Same web app link | Open it in **Safari**, tap **Share → Add to Home Screen**. Check-in reminders appear as a banner when you open the app, because iOS doesn't allow scheduled notifications from web apps without a server. |
 | 🤖 **Android APK** | **[Download skinbloom.apk](https://github.com/CrimsonDemon/skin-routine/releases/latest/download/skinbloom.apk)** | Android phones. You get notifications for check-ins. See the [install steps](#android-apk) below. |
 
 Both are free, with no sign-up. Your data stays on your own device.
