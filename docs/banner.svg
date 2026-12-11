@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" font-family="Manrope, Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="1200" height="360" fill="#f7ddd3"/>
+  <circle cx="1080" cy="70" r="140" fill="#f2cbbd"/>
+  <text x="64" y="150" font-size="76" font-weight="800" fill="#4a2a3f" letter-spacing="-2">Skin routine</text>
+  <text x="66" y="200" font-size="26" fill="#6d4a5d">Quiz. Photo check. Routine. Budget picks. Progress.</text>
+  <text x="66" y="240" font-size="22" fill="#8a6b78">Free, private, runs on your phone. No accounts, no API keys.</text>
+  <g transform="translate(700,120)">
+    <rect x="-20" y="208" width="480" height="14" rx="4" fill="#4a2a3f"/>
+    <!-- pump -->
+    <g transform="translate(0,40)"><rect x="34" y="0" width="30" height="8" rx="3" fill="#4a2a3f"/><rect x="44" y="6" width="10" height="24" fill="#4a2a3f"/><rect x="30" y="28" width="38" height="14" rx="3" fill="#4a2a3f"/><rect x="14" y="42" width="70" height="126" rx="18" fill="#bfe0ea"/><rect x="22" y="50" width="10" height="108" rx="5" fill="#fff" opacity=".45"/><rect x="30" y="86" width="38" height="36" rx="5" fill="#fff"/></g>
+    <!-- dropper -->
+    <g transform="translate(110,60)"><ellipse cx="40" cy="14" rx="12" ry="15" fill="#4a2a3f"/><rect x="26" y="24" width="28" height="18" rx="3" fill="#4a2a3f"/><rect x="12" y="42" width="56" height="106" rx="12" fill="#f6c56b"/><rect x="19" y="50" width="8" height="88" rx="4" fill="#fff" opacity=".45"/><rect x="22" y="76" width="36" height="32" rx="5" fill="#fff"/></g>
+    <!-- jar -->
+    <g transform="translate(210,110)"><rect x="6" y="0" width="88" height="20" rx="5" fill="#4a2a3f"/><rect x="0" y="18" width="100" height="80" rx="16" fill="#f3d9c9"/><rect x="8" y="26" width="10" height="62" rx="5" fill="#fff" opacity=".45"/><rect x="26" y="36" width="48" height="32" rx="5" fill="#fff"/></g>
+    <!-- tube -->
+    <g transform="translate(330,48)"><rect x="6" y="0" width="76" height="10" rx="3" fill="#4a2a3f" opacity=".7"/><path d="M10 8h68l-8 128H18z" fill="#ffd98a"/><rect x="24" y="136" width="40" height="24" rx="5" fill="#4a2a3f"/><rect x="18" y="16" width="9" height="108" rx="4.5" fill="#fff" opacity=".45"/><rect x="26" y="48" width="36" height="38" rx="5" fill="#fff"/><text x="44" y="72" font-size="13" font-weight="800" fill="#d9482b" text-anchor="middle">SPF</text></g>
+  </g>
+</svg>
