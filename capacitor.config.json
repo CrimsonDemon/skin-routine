@@ -1,0 +1,10 @@
+{
+  "appId": "app.skinroutine.personal",
+  "appName": "Skin routine",
+  "webDir": "www",
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#4A2A3F"
+    }
+  }
+}

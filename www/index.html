@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skin routine</title>
+<meta name="claude:search" content="A free skin care routine app that runs in the browser. Answer a short skin type quiz, add a face photo for an approximate on-device check of shine, redness, uneven tone and texture, then get a morning and evening routine with a weekly plan. Pick a budget to see matching products with Amazon search links, and track progress with dated photo check-ins compared side by side.">
+<meta name="theme-color" content="#f7ddd3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and caring; plain words, no hype
+   IDEA a bathroom shelf with pharmacy labels: each step is a labelled bottle in the order you use it
+   PICTURE the routine drawn as a shelf of bottles (AM and PM), and the photo with a shine/redness/tone map
+   COLOUR white ground, blush field #f7ddd3 at the top, plum ink #4a2a3f, coral accent #d9482b
+   TYPE Manrope 800 display + Inter text
+   LAYOUT one calm column up to 900px; tabs under the title; phone stacks, shelf scrolls sideways */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#181214);--ink:light-dark(#24191e,#f4ebe8);--mute:light-dark(#6d5d63,#bfaeb3);
+--blush:light-dark(#f7ddd3,#3a2629);--panel:light-dark(#fcf5f2,#221a1c);--line:light-dark(#ecdcd5,#3d3033);
+--plum:light-dark(#4a2a3f,#ecc6da);--accent:light-dark(#d9482b,#ff8f6f);--ok:light-dark(#2f7d55,#7fd3a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Manrope,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,46px);font-weight:800;color:var(--plum)}
+h2{font-size:clamp(24px,4vw,32px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 .8em}
+a{color:var(--plum)}
+header{background:var(--blush);padding:28px max(5vw,16px) 0}
+.wrap{max-width:900px;margin:0 auto}
+header p{color:var(--mute);max-width:60ch}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:18px}
+nav a{flex:none;padding:12px 16px;border-radius:12px 12px 0 0;text-decoration:none;color:var(--plum);font-weight:600}
+nav a[aria-current=page]{background:var(--bg)}
+main{padding:28px max(5vw,16px) 64px}
+section[data-view]{display:none}section[data-view].on{display:block}
+.btn{font:600 16px Inter,sans-serif;min-height:46px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--plum);background:var(--plum);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:transparent;color:var(--plum)}
+.btn:focus-visible,nav a:focus-visible,.opt:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.note{font-size:14px;color:var(--mute)}
+.warn{border-left:4px solid var(--accent);padding:10px 14px;background:var(--panel);border-radius:8px;margin:12px 0}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 22px}.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.opts{display:grid;gap:10px;margin:18px 0}
+.opt{font:500 16px Inter,sans-serif;text-align:left;min-height:52px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt[aria-pressed=true]{border-color:var(--plum);background:var(--blush)}
+.opt:hover{border-color:var(--plum)}
+select{font:16px Inter,sans-serif;min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.scan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.photo{position:relative;border-radius:16px;overflow:hidden;background:var(--blush);aspect-ratio:3/4;display:grid;place-items:center}
+.photo canvas,.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.oval{position:absolute;inset:6% 12%;border:2px dashed var(--plum);border-radius:50%;pointer-events:none;opacity:.6}
+.m{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.m .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.m .t i{display:block;height:100%;border-radius:5px}
+.m b{font-weight:600;white-space:nowrap;font-size:14px}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin:10px 0}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.shelf{display:flex;gap:6px;overflow-x:auto;padding:16px 4px 0;border-bottom:8px solid var(--plum);border-radius:0 0 4px 4px;scroll-snap-type:x mandatory}
+.b{flex:1 0 112px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-bottom:10px}
+.b svg{width:64px;height:96px}
+.b small{font-size:13px;color:var(--mute)}
+.b strong{font-size:14px;line-height:1.25}
+.steps{list-style:none;padding:0;margin:16px 0 28px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--blush);color:var(--plum);font-weight:700;display:grid;place-items:center}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:20px;background:var(--blush);color:var(--plum);margin:0 4px 4px 0;white-space:nowrap}
+.tag.p{background:var(--accent);color:var(--bg)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0 28px}
+.week div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 6px;font-size:13px;min-height:84px}
+.week b{display:block;font-size:14px;margin-bottom:4px}
+.seg{display:inline-flex;border:1.5px solid var(--plum);border-radius:12px;overflow:hidden}
+.seg button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border:0;background:transparent;color:var(--plum);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--plum);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:10px 0 26px}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card .br{font-size:13px;color:var(--mute)}
+.card a{margin-top:auto;font-weight:600}
+.tier{color:var(--accent);font-weight:700;letter-spacing:1px}
+.hist{display:grid;gap:10px;margin:12px 0 28px}
+.h{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px}
+.h img{width:64px;height:84px;object-fit:cover;border-radius:10px}
+.x{border:0;background:none;color:var(--mute);font-size:22px;min-width:44px;min-height:44px;cursor:pointer;border-radius:10px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.cmp img{width:100%;max-height:420px;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block}
+.log{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin:10px 0}
+.log span{aspect-ratio:1;border-radius:5px;background:var(--line);position:relative}
+.log span.a{background:color-mix(in srgb,var(--plum) 45%,var(--line))}.log span.f{background:var(--plum)}
+.log span.today{outline:2px solid var(--accent)}
+.due{background:var(--accent);color:var(--bg);padding:12px 16px;border-radius:12px;margin-bottom:20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.due .btn{background:var(--bg);color:var(--accent);border-color:var(--bg)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:5}
+.toast button{background:none;border:0;color:var(--bg);font:600 15px Inter;text-decoration:underline;cursor:pointer;min-height:36px}
+.empty{padding:28px;text-align:center;border:1.5px dashed var(--line);border-radius:16px;color:var(--mute)}
+footer{padding:0 max(5vw,16px) 40px;font-size:14px;color:var(--mute)}
+@media(max-width:640px){.scan{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.log{grid-template-columns:repeat(7,minmax(0,1fr))}.m{grid-template-columns:6.5em minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-pump" viewBox="0 0 64 96"><rect x="26" y="4" width="18" height="5" rx="2" fill="currentColor"/><rect x="29" y="8" width="6" height="14" fill="currentColor"/><rect x="24" y="20" width="16" height="8" rx="2" fill="currentColor" opacity=".8"/><rect x="14" y="28" width="36" height="64" rx="10" fill="var(--c)"/><rect x="18" y="32" width="6" height="54" rx="3" fill="#fff" opacity=".35"/><rect x="20" y="50" width="24" height="22" rx="3" fill="var(--bg)" opacity=".9"/></symbol>
+ <symbol id="i-drop" viewBox="0 0 64 96"><ellipse cx="32" cy="12" rx="7" ry="9" fill="currentColor"/><rect x="24" y="18" width="16" height="12" rx="2" fill="currentColor" opacity=".8"/><rect x="16" y="30" width="32" height="62" rx="8" fill="var(--c)"/><rect x="20" y="34" width="5" height="52" rx="2.5" fill="#fff" opacity=".35"/><rect x="21" y="52" width="22" height="20" rx="3" fill="var(--bg)" opacity=".9"/></symbol>
+ <symbol id="i-jar" viewBox="0 0 64 96"><rect x="10" y="46" width="44" height="10" rx="3" fill="currentColor"/><rect x="8" y="56" width="48" height="36" rx="9" fill="var(--c)"/><rect x="12" y="60" width="6" height="28" rx="3" fill="#fff" opacity=".35"/><rect x="20" y="66" width="24" height="16" rx="3" fill="var(--bg)" opacity=".9"/></symbol>
+ <symbol id="i-tube" viewBox="0 0 64 96"><path d="M16 6h32l-4 70H20z" fill="var(--c)"/><rect x="14" y="2" width="36" height="6" rx="2" fill="currentColor" opacity=".6"/><rect x="22" y="76" width="20" height="16" rx="3" fill="currentColor"/><rect x="20" y="10" width="5" height="60" rx="2.5" fill="#fff" opacity=".35"/><rect x="23" y="30" width="18" height="22" rx="3" fill="var(--bg)" opacity=".9"/></symbol>
+</svg>
+<header><div class="wrap">
+ <h1>Skin routine</h1>
+ <p>Find your skin type, check a photo, and get a simple morning and evening routine with products for your budget. Everything runs in your browser. Your answers and photos never leave this device.</p>
+ <nav id="nav">
+  <a href="#quiz">1. Skin quiz</a><a href="#scan">2. Photo check</a><a href="#routine">3. Routine</a><a href="#shop">4. Shop</a><a href="#progress">Progress</a>
+ </nav>
+</div></header>
+<main><div class="wrap">
+ <div id="due"></div>
+
+ <section data-view="quiz">
+  <div class="bar"><i id="qbar"></i></div>
+  <p class="note" id="qcount"></p>
+  <h2 id="qtext"></h2>
+  <div class="opts" id="qopts"></div>
+  <div class="row"><button class="btn ghost" id="qback">Back</button><button class="btn" id="qnext">Next</button></div>
+ </section>
+
+ <section data-view="scan">
+  <h2>Photo check</h2>
+  <div class="scan">
+   <div>
+    <div class="photo" id="ph"><div class="oval"></div><p class="note" style="padding:24px;text-align:center">Face the camera, fill the oval</p></div>
+    <div class="key" id="key" hidden><span style="--c:#25b6e6">Shine</span><span style="--c:#ff3b4e">Redness</span><span style="--c:#9b5cff">Uneven tone</span></div>
+    <div class="row" id="ovl" hidden><label class="row note"><input type="checkbox" id="showmap" checked> Show map on photo</label></div>
+   </div>
+   <div>
+    <p>For a fair reading, and so later check-ins compare well:</p>
+    <ul class="note" style="padding-left:20px">
+     <li>Bare skin, no makeup, about an hour after washing</li>
+     <li>Daylight from a window in front of you, no flash, no filter</li>
+     <li>Face straight on, filling the oval</li>
+     <li>Same spot and time of day each check-in</li>
+    </ul>
+    <div class="row" style="margin:16px 0">
+     <label class="btn" for="cam">Take photo</label><input id="cam" type="file" accept="image/*" capture="user" hidden>
+     <label class="btn ghost" for="up">Upload photo</label><input id="up" type="file" accept="image/*" hidden>
+    </div>
+    <div id="res"></div>
+    <p class="note">This reads colour and brightness from the pixels of one photo. It is a rough guide, swings with lighting, and is not a medical diagnosis.</p>
+    <button class="btn ghost" id="skip">Skip photo, show my routine</button>
+   </div>
+  </div>
+ </section>
+
+ <section data-view="routine"><div id="rout"></div></section>
+ <section data-view="shop"><div id="shopv"></div></section>
+ <section data-view="progress"><div id="prog"></div></section>
+</div></main>
+<footer><div class="wrap">General skin care guidance, not medical advice. See a dermatologist for painful or persistent acne, a changing mole, or a rash that will not settle. Patch test new products on your jaw for a few days first.</div></footer>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+
+<script>
+{
+const KEY='skinroutine.v1';
+let S={answers:{},photo:null,checkins:[],log:{},region:'',tier:1,freq:14};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fmt=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+if(!S.region){const l=(navigator.language||'').toLowerCase();S.region=l.endsWith('-in')?'in':l.endsWith('-gb')?'uk':l.endsWith('-ca')?'ca':l.endsWith('-au')?'au':'us'}
+
+/* ---------- quiz ---------- */
+const Q=[
+{id:'feel',q:'About an hour after washing, with nothing on it, your face feels…',o:[['tight','Tight, dry or rough',{dry:2}],['shiny','Shiny all over',{oily:2}],['tzone','Shiny on forehead and nose, fine elsewhere',{combo:2}],['fine','Comfortable, neither tight nor shiny',{normal:2}]]},
+{id:'midday',q:'By midday your face usually looks…',o:[['flaky','Dull, with flaky or rough patches',{dry:2}],['greasy','Greasy, I blot or wash it',{oily:2}],['tz','Oily in the T-zone, normal or dry on the cheeks',{combo:2}],['same','About the same as in the morning',{normal:2}]]},
+{id:'pores',q:'How visible are your pores?',o:[['big','Large and visible over most of my face',{oily:1}],['nose','Visible mainly on my nose and forehead',{combo:1}],['small','Small and hard to see',{dry:1,normal:1}]]},
+{id:'react',q:'When you try a new product, your skin…',o:[['often','Often stings, itches or goes red',{sens:2}],['some','Sometimes reacts',{sens:1}],['rarely','Rarely reacts',{}]]},
+{id:'concerns',multi:1,q:'What would you most like to improve? Pick any.',o:[['acne','Breakouts and acne'],['spots','Dark spots or marks'],['redness','Redness'],['aging','Fine lines'],['texture','Rough texture or large pores'],['dull','Dullness'],['dehyd','Dryness or flaking']]},
+{id:'age',q:'Your age range',o:[['u18','Under 18'],['18','18 to 29'],['30','30 to 44'],['45','45 or older']]},
+{id:'preg',q:'Are you pregnant, trying to be, or breastfeeding?',o:[['no','No'],['yes','Yes'],['na','Prefer not to say']]},
+{id:'sun',q:'How much daylight do you get on a typical day?',o:[['low','Mostly indoors'],['mid','An hour or two outside'],['high','Several hours outside']]}];
+let qi=0;
+function drawQ(){
+ const q=Q[qi],a=S.answers[q.id];
+ $('qbar').style.width=((qi)/Q.length*100)+'%';
+ $('qcount').textContent='Question '+(qi+1)+' of '+Q.length+(q.multi?' · pick as many as fit':'');
+ $('qtext').textContent=q.q;
+ $('qopts').innerHTML=q.o.map(([v,t])=>{const on=q.multi?(a||[]).includes(v):a===v;return `<button class="opt" data-v="${v}" aria-pressed="${on}">${t}</button>`}).join('');
+ $('qback').style.visibility=qi?'visible':'hidden';
+ $('qnext').textContent=qi===Q.length-1?'See photo check':'Next';
+ $('qnext').disabled=!q.multi&&!a;$('qnext').style.opacity=$('qnext').disabled?.4:1;
+}
+$('qopts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const q=Q[qi],v=b.dataset.v;
+ if(q.multi){const s=new Set(S.answers[q.id]||[]);s.has(v)?s.delete(v):s.add(v);S.answers[q.id]=[...s];save();drawQ()}
+ else{S.answers[q.id]=v;save();drawQ();setTimeout(()=>{if(qi<Q.length-1){qi++;drawQ()}else location.hash='scan'},180)}};
+$('qback').onclick=()=>{if(qi>0){qi--;drawQ()}};
+$('qnext').onclick=()=>{if(qi<Q.length-1){qi++;drawQ()}else location.hash='scan'};
+
+function profile(){
+ const A=S.answers,sc={dry:0,oily:0,combo:0,normal:0,sens:0};
+ Q.forEach(q=>{if(q.multi)return;const o=q.o.find(x=>x[0]===A[q.id]);if(o&&o[2])for(const k in o[2])sc[k]+=o[2][k]});
+ let type=['combo','oily','dry','normal'].reduce((m,k)=>sc[k]>sc[m]?k:m,'combo');
+ if(sc.dry===sc.oily&&sc.dry>0)type='combo';
+ const c=new Set(A.concerns||[]),fromPhoto=new Set();
+ const p=S.photo&&S.photo.scores;let typeNote='';
+ if(p){
+  if(p.shine>=60&&(type==='dry'||type==='normal')){typeNote='Your photo showed more shine than your answers suggest, so this leans toward combination.';type='combo'}
+  [['redness','redness',50],['spots','tone',50],['texture','texture',55]].forEach(([k,m,t])=>{if(p[m]>=t&&!c.has(k)){c.add(k);fromPhoto.add(k)}});
+ }
+ if(type==='dry')c.add('dehyd');
+ return{type,sens:sc.sens>=2,mildSens:sc.sens===1,c,fromPhoto,typeNote,age:A.age,preg:A.preg,sun:A.sun,done:Q.every(q=>q.multi||A[q.id])};
+}
+const TYPES={dry:'Dry',oily:'Oily',combo:'Combination',normal:'Normal'};
+const CN={acne:'Breakouts',spots:'Dark spots',redness:'Redness',aging:'Fine lines',texture:'Texture and pores',dull:'Dullness',dehyd:'Dryness'};
+
+/* ---------- photo analysis (all on device, pixel heuristics) ---------- */
+function lab(r,g,b){const f=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4;r=f(r);g=f(g);b=f(b);
+ let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
+ const h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;x=h(x);y=h(y);z=h(z);return[116*y-16,500*(x-y),200*(y-z)]}
+const med=a=>{const s=Float32Array.from(a).sort();return s[s.length>>1]||0};
+const sd=(a,m)=>Math.sqrt(a.reduce((t,v)=>t+(v-m)**2,0)/(a.length||1));
+const clamp=v=>Math.max(0,Math.min(100,Math.round(v)));
+let shot=null;
+/* Face landmarks (MediaPipe, bundled with the app, runs offline). Falls back to an oval if it can't load. */
+const OVAL=[10,338,297,332,284,251,389,356,454,323,361,288,397,365,379,378,400,377,152,148,176,149,150,136,172,58,132,93,234,127,162,21,54,103,67,109];
+const LIPS=[61,146,91,181,84,17,314,405,321,375,291,409,270,269,267,0,37,39,40,185];
+const LEYE=[263,249,390,373,374,380,381,382,362,398,384,385,386,387,388,466,276,283,282,295,285,300,293,334,296,336];
+const REYE=[33,7,163,144,145,153,154,155,133,173,157,158,159,160,161,246,46,53,52,65,55,70,63,105,66,107];
+const NOSE=[98,97,2,326,327,294,278,344,440,275,4,45,220,115,48,64];
+let fl=null,flTried=false;
+async function landmarker(){
+ if(flTried)return fl;flTried=true;
+ try{const m=await import('./vendor/mediapipe/vision_bundle.mjs');
+  const fs=await m.FilesetResolver.forVisionTasks(new URL('vendor/mediapipe/wasm',location.href).href);
+  fl=await m.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:new URL('models/face_landmarker.task',location.href).href,delegate:'CPU'},runningMode:'IMAGE',numFaces:1})}
+ catch(e){console.warn('Face model unavailable, using oval',e);fl=null}
+ return fl}
+const hull=pts=>{pts=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+ for(const p of pts){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(const p of pts.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+ return lo.slice(0,-1).concat(up.slice(0,-1))};
+async function faceMask(cv){
+ const f=await landmarker();if(!f)return null;
+ let r;try{r=f.detect(cv)}catch(e){return null}
+ const lm=r&&r.faceLandmarks&&r.faceLandmarks[0];if(!lm)return{none:true};
+ const W=cv.width,H=cv.height,m=document.createElement('canvas');m.width=W;m.height=H;const x=m.getContext('2d');
+ const P=ids=>ids.map(i=>[lm[i].x*W,lm[i].y*H]);
+ const poly=(pts,fill,grow)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fillStyle=fill;x.fill();if(grow){x.lineWidth=grow;x.strokeStyle=fill;x.lineJoin='round';x.stroke()}};
+ poly(P(OVAL),'#fff');x.lineWidth=16;x.strokeStyle='#000';x.beginPath();P(OVAL).forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.stroke();
+ poly(hull(P(LEYE)),'#000',8);poly(hull(P(REYE)),'#000',8);poly(P(LIPS),'#000',6);poly(hull(P(NOSE)),'#000',2);
+ const d=x.getImageData(0,0,W,H).data,out=new Uint8Array(W*H);for(let k=0;k<out.length;k++)out[k]=d[k*4]>128?1:0;return{mask:out}}
+async function analyze(img){
+ const W=270,H=360,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;x.drawImage(img,(W-w)/2,(H-h)/2,w,h);
+ /* if a face is found, re-crop to the face so the reading is sharper and check-ins line up */
+ const f=await landmarker();
+ if(f){try{const lm=(f.detect(cv).faceLandmarks||[])[0];if(lm){
+  let x0=1,y0=1,x1=0,y1=0;lm.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y)});
+  const ox=(W-w)/2,oy=(H-h)/2,sx=v=>(v*W-ox)/r,sy=v=>(v*H-oy)/r;
+  let cw=(sx(x1)-sx(x0))*1.3,ch=(sy(y1)-sy(y0))*1.25;if(cw/ch>3/4)ch=cw*4/3;else cw=ch*3/4;
+  const cx=(sx(x0)+sx(x1))/2,cy=(sy(y0)+sy(y1))/2;
+  x.fillStyle='#000';x.fillRect(0,0,W,H);x.drawImage(img,cx-cw/2,cy-ch/2,cw,ch,0,0,W,H)}}catch(e){}}
+ const fm=await faceMask(cv),d=x.getImageData(0,0,W,H).data,N=W*H,skin=new Uint8Array(N),L=new Float32Array(N),A=new Float32Array(N),Y=new Float32Array(N),sat=new Float32Array(N),inO=new Uint8Array(N);
+ const Ls=[],As=[],Ys=[];let inside=0;
+ for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,p=k*4,R=d[p],G=d[p+1],B=d[p+2];
+  if(fm&&fm.mask){if(!fm.mask[k])continue}else{const ex=(i-W/2)/(W*.38),ey=(j-H*.5)/(H*.44);if(ex*ex+ey*ey>1)continue}inO[k]=1;inside++;
+  const yy=.299*R+.587*G+.114*B,cb=128-.168736*R-.331264*G+.5*B,cr=128+.5*R-.418688*G-.081312*B;
+  const mx=Math.max(R,G,B),mn=Math.min(R,G,B);Y[k]=yy;sat[k]=mx?(mx-mn)/mx:0;
+  const l=lab(R,G,B);L[k]=l[0];A[k]=l[1];
+  if(fm&&fm.mask?(cb>=70&&cb<=135&&cr>=128&&cr<=180&&yy>25):(cb>=77&&cb<=127&&cr>=133&&cr<=173&&yy>35)){skin[k]=1;Ls.push(l[0]);As.push(l[1]);Ys.push(yy)}}
+ const n=Ls.length,cover=n/inside;
+ const mL=med(Ls),sL=sd(Ls,mL),mA=med(As),sA=sd(As,mA),mY=med(Ys),sY=sd(Ys,mY);
+ const mask=new Uint8Array(N);let sh=0,rd=0,dk=0,lap=0,ln=0;
+ for(let j=1;j<H-1;j++)for(let i=1;i<W-1;i++){const k=j*W+i;if(!inO[k])continue;
+  if(Y[k]>Math.max(195,mY+1.8*sY)&&sat[k]<.28&&(skin[k-W*3]||skin[k+W*3]||skin[k-3]||skin[k+3]||skin[k])){mask[k]=1;sh++;continue}
+  if(!skin[k])continue;
+  if(A[k]>mA+Math.max(6,1.6*sA)){mask[k]=2;rd++}
+  else if(L[k]<mL-Math.max(10,2.2*sL)&&L[k]>mL-40){mask[k]=3;dk++}
+  if(skin[k-1]&&skin[k+1]&&skin[k-W]&&skin[k+W]){lap+=Math.abs(4*L[k]-L[k-1]-L[k+1]-L[k-W]-L[k+W]);ln++}}
+ const scores={shine:clamp(sh/(n||1)*100/6*100),redness:clamp(rd/(n||1)*100/5*100),tone:clamp(dk/(n||1)*100/6*100),texture:clamp(((lap/(ln||1))-1.5)/5*100)};
+ const warn=[];if(fm&&fm.none)warn.push('No face was found, so the app read the middle of the photo instead. Face the camera straight on.');
+ if(cover<.25)warn.push('Not much skin found in the oval. Move closer and fill the oval with your face.');
+ if(mY<70)warn.push('The photo is quite dark, so results are less reliable. Try facing a window.');
+ if(mY>215)warn.push('The photo is very bright or washed out, which can hide detail.');
+ return{cv,mask,W,H,scores,warn,mapped:!!(fm&&fm.mask),thumb:cv.toDataURL('image/jpeg',.72)};
+}
+function paint(){
+ if(!shot)return;const c=document.createElement('canvas');c.width=shot.W;c.height=shot.H;const x=c.getContext('2d');x.drawImage(shot.cv,0,0);
+ if($('showmap').checked){const im=x.getImageData(0,0,c.width,c.height),d=im.data,col=[0,[37,182,230],[255,59,78],[155,92,255]];
+  for(let k=0;k<shot.mask.length;k++){const m=shot.mask[k];if(!m)continue;const p=k*4,cc=col[m];for(let t=0;t<3;t++)d[p+t]=d[p+t]*.35+cc[t]*.65}
+  x.putImageData(im,0,0)}
+ $('ph').innerHTML='';$('ph').appendChild(c);
+}
+const MET=[['shine','Shine','#25b6e6'],['redness','Redness','#ff3b4e'],['tone','Uneven tone','#9b5cff'],['texture','Texture','#a07a50']];
+const lvl=v=>v<34?'Low':v<67?'Medium':'High';
+const meters=s=>MET.map(([k,t,c])=>`<div class="m"><span>${t}</span><div class="t"><i style="width:${s[k]}%;background:${c}"></i></div><b>${lvl(s[k])} · ${s[k]}</b></div>`).join('');
+function onFile(e){const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),img=new Image();
+ img.onload=async()=>{$('res').innerHTML='<p class="note">Reading your photo…</p>';shot=await analyze(img);URL.revokeObjectURL(u);paint();$('key').hidden=false;$('ovl').hidden=false;
+  $('res').innerHTML=`<h3>What the photo shows</h3>${meters(shot.scores)}${shot.warn.map(w=>`<p class="warn">${w}</p>`).join('')}<p class="note">${shot.mapped?'Face found: eyes, brows, nostrils and lips are left out of the reading.':'Read from the oval in the middle of the photo.'}</p>
+  <div class="row" style="margin:16px 0"><button class="btn" id="keep">Save check-in and see routine</button></div>`;
+  $('keep').onclick=()=>{const ci={t:Date.now(),img:shot.thumb,scores:shot.scores};S.checkins.push(ci);S.photo={t:ci.t,scores:ci.scores};scheduleReminder();
+   if(!save()){S.checkins.shift();save();flash('Storage was full, so the oldest check-in was removed.')}location.hash='routine'}};
+ img.onerror=()=>{$('res').innerHTML='<p class="warn">That file could not be read as an image. Try a JPEG or PNG.</p>'};img.src=u;e.target.value=''}
+$('cam').onchange=onFile;$('up').onchange=onFile;$('showmap').onchange=paint;$('skip').onclick=()=>location.hash='routine';
+
+/* ---------- routine ---------- */
+const STEP={
+ cleanse:{n:'Gentle cleanser',ic:'i-pump',c:'#bfe0ea'},foam:{n:'Gel or foaming cleanser',ic:'i-pump',c:'#bfe0ea'},
+ vitc:{n:'Vitamin C serum',ic:'i-drop',c:'#f6c56b'},nia:{n:'Niacinamide serum',ic:'i-drop',c:'#d9c8f0'},
+ hydrate:{n:'Hyaluronic acid serum',ic:'i-drop',c:'#b9dcf7'},soothe:{n:'Soothing centella serum',ic:'i-drop',c:'#c4e3c0'},
+ light:{n:'Light gel moisturiser',ic:'i-jar',c:'#cfe8f2'},rich:{n:'Rich cream moisturiser',ic:'i-jar',c:'#f3d9c9'},gentle:{n:'Barrier moisturiser',ic:'i-jar',c:'#eadfd6'},
+ spf:{n:'Sunscreen SPF 30+',ic:'i-tube',c:'#ffd98a'},
+ adap:{n:'Adapalene 0.1% gel',ic:'i-tube',c:'#e9b7c6'},retinol:{n:'Retinol serum',ic:'i-drop',c:'#e7a98f'},bha:{n:'Salicylic acid (BHA)',ic:'i-drop',c:'#c9d6a3'},aza:{n:'Azelaic acid',ic:'i-tube',c:'#f0c9b5'}};
+function build(P){
+ const c=P.c,oil=P.type==='oily'||P.type==='combo',sens=P.sens,retOK=P.preg!=='yes'&&P.age!=='u18';
+ const why=[],am=[],pm=[],act=[];
+ const cl=oil&&!sens?'foam':'cleanse',mo=P.type==='dry'?'rich':oil&&!sens?'light':'gentle';
+ am.push([cl,P.type==='dry'?'Or just rinse with water in the morning if your skin feels tight.':'Wash for 30 seconds with lukewarm water, pat dry.']);
+ if((c.has('spots')||c.has('dull')||c.has('aging')))am.push(['vitc',sens?'Pick a gentle form (ascorbyl glucoside). Fades marks and brightens.':'Brightens and fades marks; also boosts sun protection. 3 to 4 drops.']);
+ if(oil||c.has('texture')||c.has('acne')||c.has('redness'))am.push(['nia',sens?'Start every other morning; use a 5% version if 10% stings.':'Calms oil, redness and the look of pores. Works well under moisturiser.']);
+ if(c.has('dehyd'))am.push(['hydrate','On damp skin, then seal in with moisturiser.']);
+ am.push([mo,'A pea to an almond-sized amount for the whole face.']);
+ am.push(['spf',P.sun==='high'?'Two finger lengths for face and neck. Reapply every 2 hours outside.':'Two finger lengths for face and neck, every day, even indoors near windows.']);
+ if(c.has('acne')){if(retOK&&P.age!=='u18')act.push('adap');else act.push('aza')}
+ if((c.has('aging')||c.has('spots')||c.has('texture'))&&retOK&&!act.includes('adap')&&!sens)act.push('retinol');
+ if((c.has('texture')||c.has('acne'))&&oil&&!sens)act.push('bha');
+ if((c.has('redness')||c.has('spots')||(c.has('acne')&&!retOK))&&!act.includes('aza'))act.push('aza');
+ const R=act.find(a=>a==='adap'||a==='retinol'),B=act.includes('bha'),Z=act.includes('aza');
+ const wk=[[],[],[],[],[],[],[]];
+ if(R)[0,2,4].forEach(i=>wk[i].push(R));
+ if(B)(R?[1,5]:[0,3,5]).forEach(i=>wk[i].push('bha'));
+ if(Z)for(let i=0;i<7;i++){if(R&&(B||act.length>2)&&i===6)continue;if(!wk[i].length||(!R&&!B))wk[i].push('aza')}
+ if(R&&B)wk[6]=[];
+ pm.push([cl,'Cleanse twice if you wore sunscreen or makeup: first a balm or micellar water, then your cleanser.']);
+ if(act.length)pm.push(['active','The night\'s treatment from the weekly plan below, on dry skin. Skip it if your skin stings.']);
+ if(c.has('dehyd'))pm.push(['hydrate','On damp skin before moisturiser.']);
+ if(sens||c.has('redness'))pm.push(['soothe','Calms the skin, good on nights with no treatment.']);
+ pm.push([P.type==='dry'?'rich':mo,R?'Use a little extra on retinoid nights if you feel dry.':'Seals everything in.']);
+ const notes=[];
+ if(R==='adap')notes.push('Adapalene is the strongest step here. Start with 2 nights a week for 2 weeks, then 3. Expect some dryness and a few weeks of purging before it improves. It is over the counter in the US and needs a prescription in some countries.');
+ if(R==='retinol')notes.push('Start retinol 2 nights a week for 2 weeks, then 3. A little dryness is normal; back off if it burns.');
+ if(P.preg==='yes')notes.push('Retinoids are left out because you are pregnant or breastfeeding. Azelaic acid is the usual safer swap. Check with your doctor before adding any active.');
+ if(P.preg==='na')notes.push('If you are pregnant or could be, skip retinol and adapalene, and ask your doctor first.');
+ if(P.age==='u18')notes.push('For teenage acne, a doctor or dermatologist can prescribe stronger options if this routine is not enough after 3 months.');
+ if(sens)notes.push('Your skin reacts easily, so this routine skips strong acids and fragrance. Add one new product at a time, two weeks apart.');
+ notes.push('Give any routine 8 to 12 weeks before judging it. Skin renews about once a month.');
+ return{am,pm,act,wk,notes,cl,mo,R};
+}
+const bottle=(k,small)=>{const s=STEP[k];return`<div class="b"><svg style="--c:${s.c};color:var(--plum)"><use href="#${s.ic}"/></svg><strong>${s.n}</strong>${small?`<small>${small}</small>`:''}</div>`};
+const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function drawRoutine(){
+ const P=profile();
+ if(!P.done){$('rout').innerHTML=`<div class="empty"><h3>Answer the skin quiz first</h3><p>It takes about a minute.</p><a class="btn" href="#quiz">Start the quiz</a></div>`;return}
+ const r=build(P),tags=[...P.c].map(k=>`<span class="tag${P.fromPhoto.has(k)?' p':''}">${CN[k]}${P.fromPhoto.has(k)?' · from photo':''}</span>`).join('');
+ const li=(arr)=>arr.map(([k,how])=>k==='active'?`<li><div><h3>Tonight's treatment</h3><p class="note">${how}</p></div></li>`:`<li><div><h3>${STEP[k].n}</h3><p class="note">${how}</p></div></li>`).join('');
+ $('rout').innerHTML=`<h2>${TYPES[P.type]} skin${P.sens?', sensitive':''}</h2>
+ <p>${tags||'<span class="note">No specific concerns picked</span>'}</p>
+ ${P.typeNote?`<p class="note">${P.typeNote}</p>`:''}
+ ${S.photo?`<p class="note">Includes your photo check from ${fmt(S.photo.t)}.</p>`:`<p class="note">Based on your answers only. <a href="#scan">Add a photo check</a> for a closer match.</p>`}
+ <h3 style="margin-top:22px">Morning</h3><div class="shelf">${r.am.map(([k],i)=>bottle(k,'Step '+(i+1))).join('')}</div>
+ <ol class="steps">${li(r.am)}</ol>
+ <h3>Evening</h3><div class="shelf">${r.pm.map(([k],i)=>k==='active'?bottle(r.R||r.act[0]||'aza','Step '+(i+1)+' · see plan'):bottle(k,'Step '+(i+1))).join('')}</div>
+ <ol class="steps">${li(r.pm)}</ol>
+ ${r.act.length?`<h3>Weekly evening plan</h3><p class="note">One treatment a night keeps irritation down. Rest nights are just cleanser and moisturiser.</p>
+ <div class="week">${r.wk.map((a,i)=>`<div><b>${DAYS[i]}</b>${a.length?a.map(k=>STEP[k].n).join('<br>'):'<span class="note">Rest</span>'}</div>`).join('')}</div>`:''}
+ <div class="panel"><h3>Good to know</h3><ul style="padding-left:20px;margin:0">${r.notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>
+ <div class="row" style="margin-top:22px"><a class="btn" href="#shop">Where to buy these</a><button class="btn ghost" id="redo">Retake quiz</button></div>`;
+ $('redo').onclick=()=>{qi=0;location.hash='quiz'};
+}
+
+/* ---------- shop ---------- */
+// [kind, brand, name, tier 1-3, fits (types/concerns), regions ('' = all), note]
+const PR=[
+['cleanse','CeraVe','Hydrating Facial Cleanser',1,'dry normal sens',''],['cleanse','Cetaphil','Gentle Skin Cleanser',1,'dry sens normal',''],['cleanse','Vanicream','Gentle Facial Cleanser',1,'sens dry','us ca'],
+['cleanse','La Roche-Posay','Toleriane Hydrating Gentle Cleanser',2,'dry sens',''],['cleanse','Kiehl\'s','Ultra Facial Cleanser',3,'normal dry',''],['cleanse','Fresh','Soy Face Cleanser',3,'normal sens',''],
+['foam','CeraVe','Foaming Facial Cleanser',1,'oily combo',''],['foam','Minimalist','Salicylic Acid + LHA 2% Cleanser',1,'oily acne','in'],['foam','Neutrogena','Oil-Free Acne Wash',1,'oily acne','us ca uk au'],
+['foam','La Roche-Posay','Effaclar Purifying Foaming Gel',2,'oily combo acne',''],['foam','Kiehl\'s','Ultra Facial Oil-Free Cleanser',3,'oily combo',''],
+['vitc','The Ordinary','Ascorbyl Glucoside Solution 12%',1,'sens dull spots',''],['vitc','Minimalist','10% Vitamin C Face Serum',1,'dull spots','in'],['vitc','Timeless','20% Vitamin C + E Ferulic Acid Serum',2,'spots aging','us ca'],
+['vitc','La Roche-Posay','Pure Vitamin C10 Serum',2,'dull aging',''],['vitc','SkinCeuticals','C E Ferulic',3,'aging spots',''],
+['nia','The Ordinary','Niacinamide 10% + Zinc 1%',1,'oily acne texture',''],['nia','Minimalist','10% Niacinamide Face Serum',1,'oily acne','in'],['nia','Paula\'s Choice','10% Niacinamide Booster',2,'texture redness',''],
+['nia','The Inkey List','Niacinamide Serum',1,'sens redness',''],
+['hydrate','The Ordinary','Hyaluronic Acid 2% + B5',1,'dehyd',''],['hydrate','La Roche-Posay','Hyalu B5 Serum',2,'dehyd aging',''],['hydrate','SkinCeuticals','Hydrating B5 Gel',3,'dehyd',''],
+['soothe','SKIN1004','Madagascar Centella Ampoule',1,'redness sens',''],['soothe','La Roche-Posay','Cicaplast B5 Serum',2,'redness sens',''],['soothe','Dr. Jart+','Cicapair Serum',3,'redness',''],
+['light','Neutrogena','Hydro Boost Water Gel',1,'oily combo',''],['light','CeraVe','PM Facial Moisturizing Lotion',1,'oily combo normal acne',''],['light','Clinique','Dramatically Different Moisturizing Gel',2,'oily combo',''],
+['light','Re\'equil','Oil Control Mattifying Moisturiser',1,'oily acne','in'],['light','Kiehl\'s','Ultra Facial Oil-Free Gel Cream',3,'oily',''],
+['rich','CeraVe','Moisturizing Cream',1,'dry',''],['rich','First Aid Beauty','Ultra Repair Cream',2,'dry sens',''],['rich','La Roche-Posay','Cicaplast Baume B5',2,'dry sens redness',''],['rich','Kiehl\'s','Ultra Facial Cream',3,'dry normal',''],
+['gentle','Vanicream','Daily Facial Moisturizer',1,'sens normal','us ca'],['gentle','Cetaphil','Daily Oil-Free Hydrating Lotion',1,'normal sens',''],['gentle','La Roche-Posay','Toleriane Double Repair Face Moisturizer',2,'sens normal redness',''],['gentle','Avène','Tolerance Control Soothing Cream',3,'sens redness',''],
+['spf','Beauty of Joseon','Relief Sun Rice + Probiotics SPF 50+',1,'dry normal combo',''],['spf','Neutrogena','Ultra Sheer Dry-Touch SPF 55',1,'oily normal','us ca'],['spf','Minimalist','SPF 50 Sunscreen',1,'oily combo normal','in'],
+['spf','Re\'equil','Ultra Matte Dry Touch Sunscreen SPF 50',1,'oily acne','in'],['spf','CeraVe','Hydrating Mineral Sunscreen SPF 30',1,'sens dry',''],
+['spf','La Roche-Posay','Anthelios Clear Skin SPF 60',2,'oily acne',''],['spf','La Roche-Posay','Anthelios Melt-in Milk SPF 60',2,'dry normal',''],
+['spf','EltaMD','UV Clear SPF 46',3,'acne redness sens',''],['spf','Supergoop!','Unseen Sunscreen SPF 40',3,'normal combo oily',''],
+['adap','Differin','Adapalene Gel 0.1%',1,'acne','us ca au',''],['adap','La Roche-Posay','Effaclar Adapalene Gel 0.1%',2,'acne','us ca'],
+['retinol','The Ordinary','Retinol 0.2% in Squalane',1,'aging texture',''],['retinol','CeraVe','Resurfacing Retinol Serum',1,'spots texture',''],['retinol','Minimalist','Retinol 0.3% Face Serum',1,'aging','in'],
+['retinol','La Roche-Posay','Retinol B3 Serum',2,'aging spots',''],['retinol','Shani Darden','Retinol Reform',3,'aging texture',''],
+['bha','The Ordinary','Salicylic Acid 2% Solution',1,'acne oily',''],['bha','Paula\'s Choice','Skin Perfecting 2% BHA Liquid Exfoliant',2,'texture acne oily',''],['bha','Minimalist','Salicylic Acid 2% Face Serum',1,'acne oily','in'],
+['aza','The Ordinary','Azelaic Acid Suspension 10%',1,'redness spots acne',''],['aza','Paula\'s Choice','10% Azelaic Acid Booster',2,'redness spots',''],['aza','Minimalist','Azelaic Acid 10% Face Serum',1,'spots acne','in']];
+const REG={us:['United States','amazon.com'],in:['India','amazon.in'],uk:['United Kingdom','amazon.co.uk'],ca:['Canada','amazon.ca'],au:['Australia','amazon.com.au']};
+const TIER=['','Budget','Mid-range','Premium'];
+function pick(kind,P){
+ const ok=PR.filter(p=>p[0]===kind&&(!p[5]||p[5].split(' ').includes(S.region)));
+ const fit=p=>p[4].split(' ').reduce((s,t)=>s+(t===P.type||(t==='sens'&&P.sens)||P.c.has(t)?1:0),0);
+ return ok.map(p=>[p,-Math.abs(p[3]-S.tier)*3+fit(p)+(p[5]?.5:0)]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+}
+function drawShop(){
+ const P=profile();
+ if(!P.done){$('shopv').innerHTML=`<div class="empty"><h3>Finish the quiz to see products</h3><a class="btn" href="#quiz">Start the quiz</a></div>`;return}
+ const r=build(P),kinds=[...new Set([...r.am.map(a=>a[0]),...r.pm.map(a=>a[0]).filter(k=>k!=='active'),...r.act])],dom=REG[S.region][1];
+ $('shopv').innerHTML=`<h2>Products for your routine</h2>
+ <div class="row" style="gap:16px;margin:14px 0 6px;align-items:flex-end">
+  <div><div class="note" style="margin-bottom:4px">Budget</div><div class="seg" id="tiers">${[1,2,3].map(t=>`<button data-t="${t}" aria-pressed="${S.tier===t}">${TIER[t]}</button>`).join('')}</div></div>
+  <label class="f">Shop on<select id="reg">${Object.entries(REG).map(([k,v])=>`<option value="${k}"${k===S.region?' selected':''}>${v[1]} · ${v[0]}</option>`).join('')}</select></label>
+ </div>
+ <p class="note">Two picks per step, closest to your budget and skin first. <span class="tier">$</span> under about $15, <span class="tier">$$</span> about $15 to $35, <span class="tier">$$$</span> above. Links open a plain Amazon search, so check the seller, size and current price.</p>
+ ${kinds.map(k=>`<h3 style="margin-top:20px">${STEP[k].n}</h3><div class="grid">${pick(k,P).map(p=>`<div class="card"><span class="br">${p[1]}</span><strong>${p[2]}</strong><span class="tier">${'$'.repeat(p[3])}<span class="note" style="letter-spacing:0"> · ${TIER[p[3]]}</span></span><a href="https://www.${dom}/s?k=${encodeURIComponent(p[1]+' '+p[2])}" target="_blank" rel="noopener">Find on ${dom}</a></div>`).join('')||'<p class="note">No pick listed for this region yet.</p>'}</div>`).join('')}
+ <p class="note">Product picks are well-known options chosen for ingredients, not sponsored. Formulas and availability change by country.</p>`;
+ $('tiers').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tier=+b.dataset.t;save();drawShop()};
+ $('reg').onchange=e=>{S.region=e.target.value;save();drawShop()};
+}
+
+/* ---------- progress ---------- */
+const DAY=864e5;
+function dueInfo(){if(!S.checkins.length)return null;const last=S.checkins[S.checkins.length-1].t,next=last+S.freq*DAY;return{next,due:Date.now()>=next}}
+const LN=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins.LocalNotifications;
+async function scheduleReminder(){if(!LN)return;try{const d=dueInfo();await LN.cancel({notifications:[{id:1}]});if(!d)return;
+ const p=await LN.requestPermissions();if(p.display!=='granted')return;
+ let at=new Date(d.next);at.setHours(10,0,0,0);if(at.getTime()<=Date.now())return;
+ await LN.schedule({notifications:[{id:1,title:'Time for your skin check-in',body:'Take a quick photo to track your progress.',schedule:{at,allowWhileIdle:true}}]})}catch(e){console.warn(e)}}
+function drawDue(){const d=dueInfo();$('due').innerHTML=d&&d.due&&location.hash!=='#scan'?`<div class="due"><span>Your progress check-in was due ${fmt(d.next)}.</span><a class="btn" href="#scan">Take it now</a></div>`:''}
+let undo=null;
+function flash(m,u){$('tmsg').textContent=m;$('toast').style.display='flex';$('tundo').style.display=u?'inline':'none';undo=u;clearTimeout(flash.t);flash.t=setTimeout(()=>{$('toast').style.display='none';undo=null},5000)}
+$('tundo').onclick=()=>{if(undo){undo();undo=null}$('toast').style.display='none'};
+function drawProg(){
+ const C=S.checkins,d=dueInfo(),today=new Date(),tk=dkey(today),lg=S.log[tk]||{};
+ const cells=[];for(let i=27;i>=0;i--){const dt=new Date(today.getFullYear(),today.getMonth(),today.getDate()-i),k=dkey(dt),v=S.log[k]||{},n=(v.am?1:0)+(v.pm?1:0);cells.push(`<span class="${n===2?'f':n?'a':''}${i===0?' today':''}" title="${dt.toLocaleDateString()}: ${n} of 2"></span>`)}
+ const full=i=>{const v=S.log[dkey(new Date(today.getFullYear(),today.getMonth(),today.getDate()-i))];return!!(v&&v.am&&v.pm)};
+ let streak=0;for(let i=full(0)?0:1;i<400&&full(i);i++)streak++;
+ let html=`<h2>Progress</h2>
+ <div class="panel" style="margin-bottom:24px"><h3>Today's routine</h3>
+  <div class="row" style="margin:10px 0"><button class="opt" id="lam" aria-pressed="${!!lg.am}">Morning done</button><button class="opt" id="lpm" aria-pressed="${!!lg.pm}">Evening done</button></div>
+  <div class="log">${cells.join('')}</div><p class="note" style="margin:0">Last 4 weeks. Dark squares are days with both routines done${streak?`; current streak ${streak} day${streak>1?'s':''}`:''}.</p></div>
+ <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Photo check-ins</h3>
+  <label class="f">Remind me every<select id="freq">${[7,14,28].map(f=>`<option value="${f}"${S.freq===f?' selected':''}>${f===7?'week':f===14?'2 weeks':'4 weeks'}</option>`).join('')}</select></label></div>
+ <p class="note">${d?`Next check-in ${d.due?'is due now':'due '+fmt(d.next)}. ${LN?'You will get a notification that morning.':'The reminder shows here when you open the app.'}`:'Take your first photo check to start tracking.'}</p>`;
+ if(!C.length)html+=`<div class="empty"><p>No check-ins yet.</p><a class="btn" href="#scan">Take a photo check</a></div>`;
+ else{
+  const ia=+(S.cmpA??0),ib=+(S.cmpB??C.length-1),A=C[Math.min(ia,C.length-1)],B=C[Math.min(ib,C.length-1)];
+  const opt=sel=>C.map((c,i)=>`<option value="${i}"${i===sel?' selected':''}>${fmt(c.t)}</option>`).join('');
+  html+=C.length>1?`<div class="panel" style="margin:12px 0 20px"><h3>Compare</h3>
+  <div class="cmp"><label class="f">Before<select id="ca">${opt(Math.min(ia,C.length-1))}</select></label><label class="f">After<select id="cb">${opt(Math.min(ib,C.length-1))}</select></label>
+  <img src="${A.img}" alt="Check-in from ${fmt(A.t)}"><img src="${B.img}" alt="Check-in from ${fmt(B.t)}"></div>
+  ${MET.map(([k,t])=>{const dv=B.scores[k]-A.scores[k];return`<div class="m"><span>${t}</span><span class="note">${A.scores[k]} → ${B.scores[k]}</span><b style="color:${dv<-4?'var(--ok)':dv>4?'var(--accent)':'var(--mute)'}">${dv<-4?'Better':dv>4?'Higher':'About the same'} ${dv>0?'+':''}${dv}</b></div>`}).join('')}
+  <p class="note" style="margin-top:10px">Lower is better for all four. Lighting changes can move these by 10 or more, so trust the photos and the trend over one reading.</p></div>`:`<p class="note">Add a second check-in to compare side by side.</p>`;
+  html+=`<div class="hist">${C.map((c,i)=>`<div class="h"><img src="${c.img}" alt=""><div><strong>${fmt(c.t)}</strong><div class="note">${MET.map(([k,t])=>t+' '+c.scores[k]).join(' · ')}</div></div><button class="x" data-del="${i}" aria-label="Delete check-in from ${fmt(c.t)}">×</button></div>`).reverse().join('')}</div>
+  <a class="btn" href="#scan">New check-in</a>`;
+ }
+ $('prog').innerHTML=html;
+ const tog=k=>{const v=S.log[tk]||{};v[k]=!v[k];S.log[tk]=v;save();drawProg()};
+ $('lam').onclick=()=>tog('am');$('lpm').onclick=()=>tog('pm');
+ $('freq').onchange=e=>{S.freq=+e.target.value;save();drawProg();drawDue();scheduleReminder()};
+ if($('ca')){$('ca').onchange=e=>{S.cmpA=+e.target.value;save();drawProg()};$('cb').onchange=e=>{S.cmpB=+e.target.value;save();drawProg()}}
+ $('prog').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del,rm=S.checkins.splice(i,1)[0];S.cmpA=0;S.cmpB=S.checkins.length-1;
+  const last=S.checkins[S.checkins.length-1];S.photo=last?{t:last.t,scores:last.scores}:null;save();drawProg();drawDue();
+  flash('Check-in deleted.',()=>{S.checkins.splice(i,0,rm);S.cmpB=S.checkins.length-1;const l=S.checkins[S.checkins.length-1];S.photo={t:l.t,scores:l.scores};save();drawProg();drawDue()})});
+}
+
+/* ---------- router ---------- */
+const VIEWS=['quiz','scan','routine','shop','progress'];
+function route(){
+ let v=location.hash.slice(1);if(!VIEWS.includes(v))v=profile().done?'routine':'quiz';
+ document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
+ document.querySelectorAll('#nav a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(v==='quiz')drawQ();if(v==='routine')drawRoutine();if(v==='shop')drawShop();if(v==='progress')drawProg();
+ if(v==='scan'&&!shot){const l=S.checkins[S.checkins.length-1];if(l){$('ph').innerHTML=`<img src="${l.img}" alt="Last check-in"><div class="oval"></div>`;$('res').innerHTML=`<p class="note">Last check-in ${fmt(l.t)}:</p>${meters(l.scores)}`}}
+ drawDue();window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!LN)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
