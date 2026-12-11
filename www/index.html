@@ -101,6 +101,21 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu
 .toast button{background:none;border:0;color:var(--bg);font:600 15px Inter;text-decoration:underline;cursor:pointer;min-height:36px}
 .empty{padding:28px;text-align:center;border:1.5px dashed var(--line);border-radius:16px;color:var(--mute)}
 footer{padding:0 max(5vw,16px) 40px;font-size:14px;color:var(--mute)}
+.own{margin:-6px 0 18px}.own label{font-size:14px;color:var(--mute);display:block;margin-bottom:6px}
+textarea{font:16px/1.45 Inter,sans-serif;width:100%;min-height:52px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--plum)}
+.heard{margin:6px 0 14px;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+.tag.t{background:var(--plum);color:var(--bg)}
+.camv{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column}
+.camv[hidden]{display:none}
+.camv .vw{position:relative;flex:1;overflow:hidden}
+.camv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camv video.mir{transform:scaleX(-1)}
+.camv .oval{inset:10% 14%;border-color:#fff;opacity:.8}
+.camv .tip{position:absolute;left:0;right:0;top:max(16px,env(safe-area-inset-top));text-align:center;color:#fff;font-size:15px;text-shadow:0 1px 3px #000}
+.camv .bar2{display:flex;justify-content:space-around;align-items:center;padding:18px 16px max(22px,env(safe-area-inset-bottom));background:#000}
+.camv .bar2 button{background:none;border:0;color:#fff;font:600 16px Inter,sans-serif;min-width:72px;min-height:48px;cursor:pointer}
+.shut{width:76px;height:76px;border-radius:50%!important;border:5px solid #fff!important;background:#f6cfc2!important}
 @media(max-width:640px){.scan{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(4,minmax(0,1fr))}.log{grid-template-columns:repeat(7,minmax(0,1fr))}.m{grid-template-columns:6.5em minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -155,7 +170,7 @@ footer{padding:0 max(5vw,16px) 40px;font-size:14px;color:var(--mute)}
      <li>Same spot and time of day each check-in</li>
     </ul>
     <div class="row" style="margin:16px 0">
-     <label class="btn" for="cam">Take photo</label><input id="cam" type="file" accept="image/*" capture="user" hidden>
+     <button class="btn" id="camb" type="button">Take photo</button><input id="cam" type="file" accept="image/*" capture="user" hidden>
      <label class="btn ghost" for="up">Upload photo</label><input id="up" type="file" accept="image/*" hidden>
     </div>
     <div id="res"></div>
@@ -170,6 +185,10 @@ footer{padding:0 max(5vw,16px) 40px;font-size:14px;color:var(--mute)}
  <section data-view="progress"><div id="prog"></div></section>
 </div></main>
 <footer><div class="wrap">General skin care guidance, not medical advice. See a dermatologist for painful or persistent acne, a changing mole, or a rash that will not settle. Patch test new products on your jaw for a few days first.</div></footer>
+<div class="camv" id="camv" hidden role="dialog" aria-label="Camera">
+ <div class="vw"><video id="vid" playsinline autoplay muted class="mir"></video><div class="oval"></div><p class="tip">Fill the oval with your face, in soft daylight</p></div>
+ <div class="bar2"><button id="camx" type="button">Cancel</button><button class="shut" id="snap" type="button" aria-label="Take photo"></button><button id="flip" type="button">Flip</button></div>
+</div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
 
 <script>
@@ -193,37 +212,77 @@ const Q=[
 {id:'concerns',multi:1,q:'What would you most like to improve? Pick any.',o:[['acne','Breakouts and acne'],['spots','Dark spots or marks'],['redness','Redness'],['aging','Fine lines'],['texture','Rough texture or large pores'],['dull','Dullness'],['dehyd','Dryness or flaking']]},
 {id:'age',q:'Your age range',o:[['u18','Under 18'],['18','18 to 29'],['30','30 to 44'],['45','45 or older']]},
 {id:'preg',q:'Are you pregnant, trying to be, or breastfeeding?',o:[['no','No'],['yes','Yes'],['na','Prefer not to say']]},
-{id:'sun',q:'How much daylight do you get on a typical day?',o:[['low','Mostly indoors'],['mid','An hour or two outside'],['high','Several hours outside']]}];
+{id:'sun',q:'How much daylight do you get on a typical day?',o:[['low','Mostly indoors'],['mid','An hour or two outside'],['high','Several hours outside']]},
+{id:'extra',text:1,q:'Anything else we should know?',o:[]}];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let qi=0;
 function drawQ(){
  const q=Q[qi],a=S.answers[q.id];
  $('qbar').style.width=((qi)/Q.length*100)+'%';
- $('qcount').textContent='Question '+(qi+1)+' of '+Q.length+(q.multi?' · pick as many as fit':'');
+ $('qcount').textContent='Question '+(qi+1)+' of '+Q.length+(q.multi?' · pick as many as fit':q.text?' · optional':'');
  $('qtext').textContent=q.q;
- $('qopts').innerHTML=q.o.map(([v,t])=>{const on=q.multi?(a||[]).includes(v):a===v;return `<button class="opt" data-v="${v}" aria-pressed="${on}">${t}</button>`}).join('');
+ const own=S.answers[q.id+'_t']||'';
+ $('qopts').innerHTML=q.o.map(([v,t])=>{const on=q.multi?(a||[]).includes(v):a===v;return `<button class="opt" data-v="${v}" aria-pressed="${on}">${t}</button>`}).join('')+
+  `<div class="own"><label for="owntxt">${q.text?'Describe your skin, conditions, allergies, or products you already use (optional)':q.o.length?'None of these fit? Type your own answer':''}</label><textarea id="owntxt" rows="${q.text?4:2}" placeholder="${q.text?'For example: blackheads on my nose, allergic to fragrance, using tretinoin, rosacea':'In your own words…'}">${esc(own)}</textarea></div>`;
+ $('owntxt').oninput=e=>{S.answers[q.id+'_t']=e.target.value.slice(0,500);save();const n=$('qnext');n.disabled=!q.multi&&!q.text&&!S.answers[q.id]&&!e.target.value.trim();n.style.opacity=n.disabled?.4:1};
  $('qback').style.visibility=qi?'visible':'hidden';
  $('qnext').textContent=qi===Q.length-1?'See photo check':'Next';
- $('qnext').disabled=!q.multi&&!a;$('qnext').style.opacity=$('qnext').disabled?.4:1;
+ $('qnext').disabled=!q.multi&&!q.text&&!a&&!(S.answers[q.id+'_t']||'').trim();$('qnext').style.opacity=$('qnext').disabled?.4:1;
 }
 $('qopts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const q=Q[qi],v=b.dataset.v;
  if(q.multi){const s=new Set(S.answers[q.id]||[]);s.has(v)?s.delete(v):s.add(v);S.answers[q.id]=[...s];save();drawQ()}
- else{S.answers[q.id]=v;save();drawQ();setTimeout(()=>{if(qi<Q.length-1){qi++;drawQ()}else location.hash='scan'},180)}};
+ else{S.answers[q.id]=S.answers[q.id]===v?null:v;save();drawQ();if(S.answers[q.id]&&!(S.answers[q.id+'_t']||'').trim())setTimeout(()=>{if(qi<Q.length-1){qi++;drawQ()}else location.hash='scan'},180)}};
+
 $('qback').onclick=()=>{if(qi>0){qi--;drawQ()}};
 $('qnext').onclick=()=>{if(qi<Q.length-1){qi++;drawQ()}else location.hash='scan'};
 
+/* Typed answers: matched against plain-language keywords, all on device */
+const KW=[
+ [/\b(oily|greasy|shiny|sebum)\b/,{sc:{oily:2}},'Oily skin'],
+ [/\b(dry|tight|flaky|flaking|rough|peeling)\b/,{sc:{dry:2}},'Dry skin'],
+ [/\b(combination|combo|t-?zone)\b/,{sc:{combo:2}},'Combination skin'],
+ [/\b(normal|balanced)\b/,{sc:{normal:1}},'Normal skin'],
+ [/\b(sensitive|sting\w*|burn\w*|itch\w*|irritat\w*|reacts?|reactive)\b/,{sc:{sens:2}},'Sensitive'],
+ [/\b(acne|pimples?|breakouts?|zits?|cysts?|whiteheads?)\b/,{c:['acne']},'Breakouts'],
+ [/\b(blackheads?|clogged|congest\w*|bumps?|bumpy)\b/,{c:['texture','acne']},'Blackheads'],
+ [/\b(dark spots?|pigment\w*|melasma|marks|scars?|tan|tanning|uneven)\b/,{c:['spots']},'Dark spots'],
+ [/\b(red|redness|rosacea|flush\w*)\b/,{c:['redness'],sc:{sens:1}},'Redness'],
+ [/\b(wrinkles?|fine lines?|aging|ageing|sagging|anti-?age)\b/,{c:['aging']},'Fine lines'],
+ [/\b(pores?|texture)\b/,{c:['texture']},'Pores and texture'],
+ [/\b(dull|dullness|glow|tired)\b/,{c:['dull']},'Dullness'],
+ [/\b(dehydrat\w*|dry patches)\b/,{c:['dehyd']},'Dehydration'],
+ [/\b(pregnan\w*|breast-?feed\w*|nursing|ttc|trying to conceive)\b/,{preg:1},'Pregnancy or breastfeeding'],
+ [/\b(fragrance|perfume|scent)\b/,{f:'frag'},'Fragrance-free'],
+ [/\b(tretinoin|isotretinoin|accutane|tazarotene|clindamycin|benzoyl|prescri\w*|dermatologist|derm)\b/,{f:'rx'},'Prescription treatment'],
+ [/\b(retinol|retinoid|adapalene|differin)\b.*\b(irritat\w*|burn\w*|peel\w*|react\w*|can'?t|cannot|bad)\b/,{f:'noret'},'Retinoids irritate'],
+ [/\b(vitamin c|vit c)\b.*\b(irritat\w*|burn\w*|sting\w*|react\w*|breaks? me out)\b/,{f:'novitc'},'Vitamin C irritates'],
+ [/\b(eczema|dermatitis|psoriasis|rosacea|melasma|cystic|hormonal)\b/,{f:'doc'},'Condition worth a doctor visit'],
+ [/\b(dark circles?|under ?eyes?|eye bags|puffy)\b/,{f:'eyes'},'Under-eye concerns'],
+ [/\b(makeup|foundation)\b/,{f:'makeup'},'Wears makeup']];
+function readText(A){
+ const out={sc:{},c:new Set(),f:new Set(),preg:false,heard:[],raw:[]};
+ Q.forEach(q=>{const t=(A[q.id+'_t']||'').trim();if(!t)return;out.raw.push(t);const l=t.toLowerCase();
+  KW.forEach(([re,e,lab])=>{if(!re.test(l))return;
+   if(/\b(not|no|never|isn'?t|don'?t)\s+(\w+\s)?$/.test(l.slice(0,l.search(re))))return;
+   if(e.sc)for(const k in e.sc)out.sc[k]=(out.sc[k]||0)+e.sc[k];
+   (e.c||[]).forEach(x=>out.c.add(x));if(e.f)out.f.add(e.f);if(e.preg)out.preg=true;
+   if(!out.heard.includes(lab))out.heard.push(lab)})});
+ return out}
 function profile(){
  const A=S.answers,sc={dry:0,oily:0,combo:0,normal:0,sens:0};
  Q.forEach(q=>{if(q.multi)return;const o=q.o.find(x=>x[0]===A[q.id]);if(o&&o[2])for(const k in o[2])sc[k]+=o[2][k]});
+ const T=readText(A);for(const k in T.sc)sc[k]+=T.sc[k];
  let type=['combo','oily','dry','normal'].reduce((m,k)=>sc[k]>sc[m]?k:m,'combo');
  if(sc.dry===sc.oily&&sc.dry>0)type='combo';
- const c=new Set(A.concerns||[]),fromPhoto=new Set();
+ const c=new Set(A.concerns||[]),fromPhoto=new Set(),fromText=new Set();
+ T.c.forEach(k=>{if(!c.has(k)){c.add(k);fromText.add(k)}});
  const p=S.photo&&S.photo.scores;let typeNote='';
  if(p){
   if(p.shine>=60&&(type==='dry'||type==='normal')){typeNote='Your photo showed more shine than your answers suggest, so this leans toward combination.';type='combo'}
   [['redness','redness',50],['spots','tone',50],['texture','texture',55]].forEach(([k,m,t])=>{if(p[m]>=t&&!c.has(k)){c.add(k);fromPhoto.add(k)}});
  }
  if(type==='dry')c.add('dehyd');
- return{type,sens:sc.sens>=2,mildSens:sc.sens===1,c,fromPhoto,typeNote,age:A.age,preg:A.preg,sun:A.sun,done:Q.every(q=>q.multi||A[q.id])};
+ return{type,sens:sc.sens>=2,mildSens:sc.sens===1,c,fromPhoto,fromText,typeNote,age:A.age,preg:T.preg?'yes':A.preg,sun:A.sun,T,done:Q.every(q=>q.multi||q.text||A[q.id]||(A[q.id+'_t']||'').trim())};
 }
 const TYPES={dry:'Dry',oily:'Oily',combo:'Combination',normal:'Normal'};
 const CN={acne:'Breakouts',spots:'Dark spots',redness:'Redness',aging:'Fine lines',texture:'Texture and pores',dull:'Dullness',dehyd:'Dryness'};
@@ -310,12 +369,26 @@ const MET=[['shine','Shine','#25b6e6'],['redness','Redness','#ff3b4e'],['tone','
 const lvl=v=>v<34?'Low':v<67?'Medium':'High';
 const meters=s=>MET.map(([k,t,c])=>`<div class="m"><span>${t}</span><div class="t"><i style="width:${s[k]}%;background:${c}"></i></div><b>${lvl(s[k])} · ${s[k]}</b></div>`).join('');
 function onFile(e){const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),img=new Image();
- img.onload=async()=>{$('res').innerHTML='<p class="note">Reading your photo…</p>';shot=await analyze(img);URL.revokeObjectURL(u);paint();$('key').hidden=false;$('ovl').hidden=false;
+ img.onload=()=>{useImage(img);URL.revokeObjectURL(u)};
+ img.onerror=()=>{$('res').innerHTML='<p class="warn">That file could not be read as an image. Try a JPEG or PNG.</p>'};img.src=u;e.target.value=''}
+async function useImage(img){{$('res').innerHTML='<p class="note">Reading your photo…</p>';shot=await analyze(img);paint();$('key').hidden=false;$('ovl').hidden=false;
   $('res').innerHTML=`<h3>What the photo shows</h3>${meters(shot.scores)}${shot.warn.map(w=>`<p class="warn">${w}</p>`).join('')}<p class="note">${shot.mapped?'Face found: eyes, brows, nostrils and lips are left out of the reading.':'Read from the oval in the middle of the photo.'}</p>
   <div class="row" style="margin:16px 0"><button class="btn" id="keep">Save check-in and see routine</button></div>`;
   $('keep').onclick=()=>{const ci={t:Date.now(),img:shot.thumb,scores:shot.scores};S.checkins.push(ci);S.photo={t:ci.t,scores:ci.scores};scheduleReminder();
-   if(!save()){S.checkins.shift();save();flash('Storage was full, so the oldest check-in was removed.')}location.hash='routine'}};
- img.onerror=()=>{$('res').innerHTML='<p class="warn">That file could not be read as an image. Try a JPEG or PNG.</p>'};img.src=u;e.target.value=''}
+   if(!save()){S.checkins.shift();save();flash('Storage was full, so the oldest check-in was removed.')}location.hash='routine'}}}
+/* Live camera (in-app), falls back to the phone's camera app or file picker */
+let stream=null,facing='user';
+async function openCam(){
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('cam').click();return}
+ try{stream&&stream.getTracks().forEach(t=>t.stop());
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:1706}},audio:false});
+  const v=$('vid');v.srcObject=stream;v.classList.toggle('mir',facing==='user');$('camv').hidden=false;await v.play().catch(()=>{})}
+ catch(e){closeCam();flash('Camera not available here, opening your camera app instead.');$('cam').click()}}
+function closeCam(){stream&&stream.getTracks().forEach(t=>t.stop());stream=null;$('camv').hidden=true}
+$('camb').onclick=openCam;$('camx').onclick=closeCam;
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';openCam()};
+$('snap').onclick=()=>{const v=$('vid');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');
+ if(facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,0,0);closeCam();const img=new Image();img.onload=()=>useImage(img);img.src=c.toDataURL('image/jpeg',.92)};
 $('cam').onchange=onFile;$('up').onchange=onFile;$('showmap').onchange=paint;$('skip').onclick=()=>location.hash='routine';
 
 /* ---------- routine ---------- */
@@ -327,19 +400,19 @@ const STEP={
  spf:{n:'Sunscreen SPF 30+',ic:'i-tube',c:'#ffd98a'},
  adap:{n:'Adapalene 0.1% gel',ic:'i-tube',c:'#e9b7c6'},retinol:{n:'Retinol serum',ic:'i-drop',c:'#e7a98f'},bha:{n:'Salicylic acid (BHA)',ic:'i-drop',c:'#c9d6a3'},aza:{n:'Azelaic acid',ic:'i-tube',c:'#f0c9b5'}};
 function build(P){
- const c=P.c,oil=P.type==='oily'||P.type==='combo',sens=P.sens,retOK=P.preg!=='yes'&&P.age!=='u18';
+ const c=P.c,oil=P.type==='oily'||P.type==='combo',sens=P.sens,F=P.T.f,rx=F.has('rx'),retOK=P.preg!=='yes'&&P.age!=='u18'&&!rx&&!F.has('noret');
  const why=[],am=[],pm=[],act=[];
  const cl=oil&&!sens?'foam':'cleanse',mo=P.type==='dry'?'rich':oil&&!sens?'light':'gentle';
  am.push([cl,P.type==='dry'?'Or just rinse with water in the morning if your skin feels tight.':'Wash for 30 seconds with lukewarm water, pat dry.']);
- if((c.has('spots')||c.has('dull')||c.has('aging')))am.push(['vitc',sens?'Pick a gentle form (ascorbyl glucoside). Fades marks and brightens.':'Brightens and fades marks; also boosts sun protection. 3 to 4 drops.']);
+if((c.has('spots')||c.has('dull')||c.has('aging'))&&!F.has('novitc'))am.push(['vitc',sens?'Pick a gentle form (ascorbyl glucoside). Fades marks and brightens.':'Brightens and fades marks; also boosts sun protection. 3 to 4 drops.']);
  if(oil||c.has('texture')||c.has('acne')||c.has('redness'))am.push(['nia',sens?'Start every other morning; use a 5% version if 10% stings.':'Calms oil, redness and the look of pores. Works well under moisturiser.']);
  if(c.has('dehyd'))am.push(['hydrate','On damp skin, then seal in with moisturiser.']);
  am.push([mo,'A pea to an almond-sized amount for the whole face.']);
  am.push(['spf',P.sun==='high'?'Two finger lengths for face and neck. Reapply every 2 hours outside.':'Two finger lengths for face and neck, every day, even indoors near windows.']);
- if(c.has('acne')){if(retOK&&P.age!=='u18')act.push('adap');else act.push('aza')}
+ if(c.has('acne')&&!rx){if(retOK)act.push('adap');else act.push('aza')}
  if((c.has('aging')||c.has('spots')||c.has('texture'))&&retOK&&!act.includes('adap')&&!sens)act.push('retinol');
- if((c.has('texture')||c.has('acne'))&&oil&&!sens)act.push('bha');
- if((c.has('redness')||c.has('spots')||(c.has('acne')&&!retOK))&&!act.includes('aza'))act.push('aza');
+ if((c.has('texture')||c.has('acne'))&&oil&&!sens&&!rx)act.push('bha');
+ if((c.has('redness')||c.has('spots')||(c.has('acne')&&!retOK))&&!act.includes('aza')&&!rx)act.push('aza');
  const R=act.find(a=>a==='adap'||a==='retinol'),B=act.includes('bha'),Z=act.includes('aza');
  const wk=[[],[],[],[],[],[],[]];
  if(R)[0,2,4].forEach(i=>wk[i].push(R));
@@ -348,10 +421,18 @@ function build(P){
  if(R&&B)wk[6]=[];
  pm.push([cl,'Cleanse twice if you wore sunscreen or makeup: first a balm or micellar water, then your cleanser.']);
  if(act.length)pm.push(['active','The night\'s treatment from the weekly plan below, on dry skin. Skip it if your skin stings.']);
+ else if(rx)pm.push(['active','Your prescription treatment, exactly as your doctor told you.']);
  if(c.has('dehyd'))pm.push(['hydrate','On damp skin before moisturiser.']);
  if(sens||c.has('redness'))pm.push(['soothe','Calms the skin, good on nights with no treatment.']);
  pm.push([P.type==='dry'?'rich':mo,R?'Use a little extra on retinoid nights if you feel dry.':'Seals everything in.']);
  const notes=[];
+ if(rx)notes.push('You mentioned a prescription treatment, so this routine adds no other strong actives (retinoids, acids). Keep it gentle around it and check new products with your doctor.');
+ if(F.has('noret')&&!rx)notes.push('You said retinoids irritate your skin, so they are left out. Azelaic acid is a gentler option for marks and breakouts.');
+ if(F.has('novitc'))notes.push('Vitamin C is left out because you said it irritates you. Niacinamide and sunscreen still help with marks.');
+ if(F.has('frag'))notes.push('Choose fragrance-free versions of everything. Most picks in the shop are fragrance-free; check the label.');
+ if(F.has('doc'))notes.push('Conditions like eczema, rosacea, melasma or cystic or hormonal acne usually do best with a dermatologist. This routine keeps things gentle in the meantime.');
+ if(F.has('eyes'))notes.push('Dark circles are mostly genetics and sleep. Daily sunscreen and a caffeine eye serum can help a little.');
+ if(F.has('makeup'))notes.push('On makeup days, start the evening with a cleansing balm or micellar water before your cleanser.');
  if(R==='adap')notes.push('Adapalene is the strongest step here. Start with 2 nights a week for 2 weeks, then 3. Expect some dryness and a few weeks of purging before it improves. It is over the counter in the US and needs a prescription in some countries.');
  if(R==='retinol')notes.push('Start retinol 2 nights a week for 2 weeks, then 3. A little dryness is normal; back off if it burns.');
  if(P.preg==='yes')notes.push('Retinoids are left out because you are pregnant or breastfeeding. Azelaic acid is the usual safer swap. Check with your doctor before adding any active.');
@@ -366,15 +447,16 @@ const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 function drawRoutine(){
  const P=profile();
  if(!P.done){$('rout').innerHTML=`<div class="empty"><h3>Answer the skin quiz first</h3><p>It takes about a minute.</p><a class="btn" href="#quiz">Start the quiz</a></div>`;return}
- const r=build(P),tags=[...P.c].map(k=>`<span class="tag${P.fromPhoto.has(k)?' p':''}">${CN[k]}${P.fromPhoto.has(k)?' · from photo':''}</span>`).join('');
+ const r=build(P),tags=[...P.c].map(k=>`<span class="tag${P.fromPhoto.has(k)?' p':P.fromText.has(k)?' t':''}">${CN[k]}${P.fromPhoto.has(k)?' · from photo':P.fromText.has(k)?' · from your notes':''}</span>`).join('');
  const li=(arr)=>arr.map(([k,how])=>k==='active'?`<li><div><h3>Tonight's treatment</h3><p class="note">${how}</p></div></li>`:`<li><div><h3>${STEP[k].n}</h3><p class="note">${how}</p></div></li>`).join('');
  $('rout').innerHTML=`<h2>${TYPES[P.type]} skin${P.sens?', sensitive':''}</h2>
  <p>${tags||'<span class="note">No specific concerns picked</span>'}</p>
  ${P.typeNote?`<p class="note">${P.typeNote}</p>`:''}
+ ${P.T.raw.length?`<div class="heard"><strong>Your notes:</strong> ${P.T.raw.map(t=>'“'+esc(t)+'”').join(' ')}<br><span class="note">${P.T.heard.length?'Taken into account: '+P.T.heard.join(', ')+'.':'Nothing here changed the routine. Try simple words like oily, acne, dark spots, sensitive or fragrance.'}</span></div>`:''}
  ${S.photo?`<p class="note">Includes your photo check from ${fmt(S.photo.t)}.</p>`:`<p class="note">Based on your answers only. <a href="#scan">Add a photo check</a> for a closer match.</p>`}
  <h3 style="margin-top:22px">Morning</h3><div class="shelf">${r.am.map(([k],i)=>bottle(k,'Step '+(i+1))).join('')}</div>
  <ol class="steps">${li(r.am)}</ol>
- <h3>Evening</h3><div class="shelf">${r.pm.map(([k],i)=>k==='active'?bottle(r.R||r.act[0]||'aza','Step '+(i+1)+' · see plan'):bottle(k,'Step '+(i+1))).join('')}</div>
+ <h3>Evening</h3><div class="shelf">${r.pm.map(([k],i)=>k==='active'?bottle(r.R||r.act[0]||'adap','Step '+(i+1)+(r.act.length?' · see plan':'')):bottle(k,'Step '+(i+1))).join('')}</div>
  <ol class="steps">${li(r.pm)}</ol>
  ${r.act.length?`<h3>Weekly evening plan</h3><p class="note">One treatment a night keeps irritation down. Rest nights are just cleanser and moisturiser.</p>
  <div class="week">${r.wk.map((a,i)=>`<div><b>${DAYS[i]}</b>${a.length?a.map(k=>STEP[k].n).join('<br>'):'<span class="note">Rest</span>'}</div>`).join('')}</div>`:''}
