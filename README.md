@@ -8,7 +8,8 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/tag/latest"><img alt="Download APK" src="https://img.shields.io/badge/Android-Download%20APK-4a2a3f?style=for-the-badge&logo=android&logoColor=white"></a>
+  <a href="https://crimsondemon.github.io/skin-routine/"><img alt="Open web app" src="https://img.shields.io/badge/Web%20app-Open-e27a6a?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
+  <a href="https://github.com/CrimsonDemon/skin-routine/releases/latest/download/skinbloom.apk"><img alt="Download APK" src="https://img.shields.io/badge/Android-Download%20APK-4a2a3f?style=for-the-badge&logo=android&logoColor=white"></a>
   <img alt="Cost" src="https://img.shields.io/badge/cost-%240-d9482b?style=for-the-badge">
   <img alt="Privacy" src="https://img.shields.io/badge/photos-never%20leave%20your%20device-f7ddd3?style=for-the-badge&labelColor=4a2a3f">
 </p>
@@ -23,6 +24,17 @@
   <img src="docs/screens/progress.png" width="19%" alt="Progress">
 </p>
 <p align="center"><sub>Quiz → Photo check → Routine → Shop → Progress</sub></p>
+
+## 🚀 Get Skinbloom
+
+| | Link | Best for |
+|---|---|---|
+| 🌐 **Web app** | **[crimsondemon.github.io/skin-routine/](https://crimsondemon.github.io/skin-routine/)** | Any phone or computer. Open it in your browser, then *Add to Home screen* to install it. Works offline. |
+| 🤖 **Android APK** | **[Download skinbloom.apk](https://github.com/CrimsonDemon/skin-routine/releases/latest/download/skinbloom.apk)** | Android phones. You get notifications for check-ins. See the [install steps](#android-apk) below. |
+
+Both are free, with no sign-up. Your data stays on your own device.
+
+---
 
 ## 🌸 The logo
 
@@ -47,15 +59,14 @@ A five-petal blossom glowing from its centre: your skin, opening up week by week
 ## 📲 Install it
 
 ### Android (APK)
-1. On your phone, open the [**latest release**](../../releases/tag/latest).
-2. Tap **`skinbloom.apk`** to download it.
+1. On your phone, tap **[Download skinbloom.apk](https://github.com/CrimsonDemon/skin-routine/releases/latest/download/skinbloom.apk)** (or open the [latest release](../../releases/tag/latest)).
+2. Let the download finish.
 3. Open the download. If Android asks, allow installs from your browser.
 4. Done. Future builds install over the old one and **keep your data**.
 
-> The repo is private, so sign in to GitHub on your phone's browser first.
 
 ### Website (any phone or computer)
-Once GitHub Pages is on (see [Hosting](#-hosting)), open the site in Chrome and tap **⋮ → Add to Home screen**. It installs like an app and works offline.
+Open **[crimsondemon.github.io/skin-routine/](https://crimsondemon.github.io/skin-routine/)** in Chrome and tap **⋮ → Add to Home screen**. It installs like an app and works offline.
 
 ## 🧭 How to use it
 
